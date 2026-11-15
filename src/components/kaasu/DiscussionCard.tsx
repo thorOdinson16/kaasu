@@ -57,7 +57,7 @@ export function DiscussionCard({
           />
           {fresh ? (
             <Badge variant="accent" className="shrink-0 text-[10px]">
-              Just posted · this device
+              Just posted
             </Badge>
           ) : (
             !post.local && (

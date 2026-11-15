@@ -24,7 +24,7 @@ export interface FeedContext {
   now?: number;
 }
 
-// Seed posts age against the fixed seed clock; posts made on this device against the real one.
+// Seed posts age against the fixed seed clock; posts by real users against the real one.
 const ageHours = (p: Post, now: number) =>
   Math.max(0, ((p.local ? now : SEED_NOW) - p.createdAt) / 3_600_000);
 

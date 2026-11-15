@@ -70,7 +70,7 @@ function CommentItem({
             <ContributorBadge username={comment.author} />
             <span>·</span>
             <time>{timeAgo(comment.createdAt)}</time>
-            {comment.local && <span className="text-primary">· this device</span>}
+            {comment.local && <span className="text-primary">· new</span>}
             {collapsed && (
               <button
                 onClick={() => setCollapsed(false)}

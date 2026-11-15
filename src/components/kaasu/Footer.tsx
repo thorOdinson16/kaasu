@@ -17,9 +17,9 @@ export function Footer() {
           </p>
           <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted-foreground">
             Prototype. Posts, users, news and counts are illustrative demo content, and market
-            prices are delayed Yahoo Finance quotes (unofficial) where shown stored on this device.
-            Nothing on Kaasu is investment advice; community opinions are not verified and popular
-            views are not necessarily correct.
+            prices are delayed Yahoo Finance quotes (unofficial) where shown. Activity is stored in
+            a local database. Nothing on Kaasu is investment advice; community opinions are not
+            verified and popular views are not necessarily correct.
           </p>
         </div>
         <FooterCol

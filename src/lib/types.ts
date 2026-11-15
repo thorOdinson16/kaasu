@@ -131,7 +131,7 @@ export interface Post {
   research?: ResearchBody | undefined;
   image?: string | undefined;
   link?: string | undefined;
-  /** true when created on this device in the prototype */
+  /** true when created by a real (non-seeded) user rather than the fictional demo content */
   local?: boolean | undefined;
 }
 

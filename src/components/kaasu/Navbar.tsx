@@ -114,9 +114,7 @@ export function Navbar() {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>
                 {state.user.username}
-                <div className="text-[11px] font-normal text-muted-foreground">
-                  Demo session · this device
-                </div>
+                <div className="text-[11px] font-normal text-muted-foreground">Demo session</div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>

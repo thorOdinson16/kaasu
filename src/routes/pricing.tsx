@@ -83,7 +83,8 @@ function Pricing() {
                   onClick={() => {
                     joinWaitlist(p.id);
                     toast.success(`Added to the ${p.name} waitlist`, {
-                      description: "Simulated — saved on this device only. Nothing is charged.",
+                      description:
+                        "Simulated — recorded in the local database. Nothing is charged.",
                     });
                   }}
                 >
@@ -96,8 +97,8 @@ function Pricing() {
       </div>
       <p className="mx-auto mt-6 max-w-2xl text-center text-[11px] text-muted-foreground">
         Prices are assumptions to test, not validated willingness to pay. Paid features aren't built
-        yet, so the buttons above only record interest on this device. Paid promotion will never
-        distort the organic discussion feed.
+        yet, so the buttons above only record interest in the local database. Paid promotion will
+        never distort the organic discussion feed.
       </p>
     </Page>
   );

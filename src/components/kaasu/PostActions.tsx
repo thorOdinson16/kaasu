@@ -77,7 +77,7 @@ export function PostActions({
           <DropdownMenuItem
             onSelect={() => {
               hidePost(postId);
-              toast("Post hidden from your feeds on this device");
+              toast("Post hidden from your feeds");
             }}
           >
             <EyeOff /> Hide

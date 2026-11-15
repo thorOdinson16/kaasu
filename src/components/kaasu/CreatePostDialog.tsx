@@ -189,7 +189,7 @@ export function CreatePostDialog() {
     if (f.draftId) deleteDraft(f.draftId);
     closeComposer();
     toast.success("Published to your demo feed", {
-      description: "Visible on this device only — nothing is posted to a public network.",
+      description: "Saved to the local database — not a public network.",
       action: {
         label: "Open post",
         onClick: () => navigate({ to: "/discussion/$id", params: { id: post.id } }),
@@ -212,7 +212,7 @@ export function CreatePostDialog() {
       companies: f.companies,
     });
     closeComposer();
-    toast("Draft saved on this device");
+    toast("Draft saved");
   };
 
   const onImage = (file?: File) => {
@@ -238,7 +238,9 @@ export function CreatePostDialog() {
           <div className="flex items-center justify-between gap-3 pr-8">
             <div>
               <DialogTitle className="font-display text-xl">Create a post</DialogTitle>
-              <DialogDescription>Prototype: posts are saved on this device only.</DialogDescription>
+              <DialogDescription>
+                Prototype: posts are saved to the local database.
+              </DialogDescription>
             </div>
             {state.drafts.length > 0 && (
               <DropdownMenu>

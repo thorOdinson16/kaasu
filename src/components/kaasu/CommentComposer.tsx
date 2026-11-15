@@ -27,7 +27,7 @@ export function CommentComposer({
     addComment(postId, parentId, body);
     setText("");
     toast.success(parentId ? "Reply added" : "Comment added", {
-      description: "Saved on this device (prototype).",
+      description: "Saved to the local database (prototype).",
     });
     onDone?.();
   };

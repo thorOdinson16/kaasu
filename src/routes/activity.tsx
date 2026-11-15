@@ -26,7 +26,7 @@ function Activity() {
       <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[28px]">My activity</h1>
       <p className="mb-5 mt-1 text-sm text-muted-foreground">
         Everything you've done as <span className="font-medium text-foreground">{me.username}</span>
-        . Stored on this device only.
+        . Stored in the local database.
       </p>
 
       <div className="space-y-8">
@@ -102,7 +102,8 @@ function Activity() {
         <section className="panel p-4">
           <h2 className="font-display text-sm font-semibold">Reset demo</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Clears every vote, bookmark, follow, post and comment saved on this device.
+            Deletes your user and everything you created or saved, then starts a fresh guest
+            session.
           </p>
           <Button variant="soft" size="sm" className="mt-3" onClick={resetDemo}>
             Reset demo state

@@ -41,7 +41,7 @@ export const seedNotifications: DemoNotification[] = [
   {
     id: "nt6",
     kind: "system",
-    text: "Welcome to Kaasu. This is a prototype — all activity stays on this device.",
+    text: "Welcome to Kaasu. This is a prototype — activity is saved in a local database.",
     createdAt: hoursAgo(30),
     to: { kind: "community", id: "finance-education" },
   },

@@ -41,7 +41,7 @@ export function ReportDialog({
           <DialogTitle>Report this content</DialogTitle>
           <DialogDescription>
             Reports help moderators keep discussions honest. In this prototype the report is stored
-            on your device only — no moderation team receives it yet.
+            in the local database — no moderation team receives it yet.
           </DialogDescription>
         </DialogHeader>
         <RadioGroup value={reason} onValueChange={setReason} className="gap-2">
@@ -63,7 +63,7 @@ export function ReportDialog({
             onClick={() => {
               report(targetId, reason);
               onOpenChange(false);
-              toast.success("Report saved on this device", {
+              toast.success("Report saved", {
                 description: "Simulated — moderation workflows aren't connected in the prototype.",
               });
             }}
