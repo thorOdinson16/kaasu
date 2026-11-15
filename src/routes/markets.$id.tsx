@@ -116,6 +116,7 @@ function Instrument() {
       <div className="mt-3">
         <DiscussionFeed
           posts={mine}
+          more={{ instrument: i.id }}
           empty={`No discussions about ${i.name} yet. Start one above.`}
         />
       </div>

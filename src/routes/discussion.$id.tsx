@@ -15,6 +15,7 @@ import { TrendingDiscussionsWidget } from "@/components/kaasu/Widgets";
 import { bothSidesFor } from "@/data/both-sides";
 import { newsById } from "@/data/news";
 import { useKaasu } from "@/lib/store";
+import { timeAgo } from "@/lib/time";
 
 export const Route = createFileRoute("/discussion/$id")({
   head: () => ({ meta: [{ title: "Discussion — Kaasu" }] }),
@@ -69,6 +70,12 @@ function Discussion() {
             createdAt={post.createdAt}
             flair={post.flair}
           />
+          {(post.editedAt || post.locked) && (
+            <div className="mt-1 flex gap-3 text-[11px] text-muted-foreground">
+              {post.editedAt && <span>Edited {timeAgo(post.editedAt)}</span>}
+              {post.locked && <span className="text-warning">Locked by a moderator</span>}
+            </div>
+          )}
           <h1 className="mt-2 font-display text-xl font-bold leading-snug sm:text-2xl">
             {post.title}
           </h1>
@@ -148,7 +155,7 @@ function Discussion() {
         </div>
       </article>
       <div className="mt-6">
-        <CommentThread postId={post.id} opAuthor={post.author} />
+        <CommentThread postId={post.id} opAuthor={post.author} locked={!!post.locked} />
       </div>
     </AppLayout>
   );

@@ -15,12 +15,19 @@ import {
   castVote,
   createComment,
   createPost,
+  deleteOwnContent,
+  editComment,
+  editPost,
   fileReport,
+  getComments,
+  getMorePosts,
   hidePost as hidePostFn,
   joinPlanWaitlist,
+  moderateContent,
   readNotifications,
   removeDraft,
   resetMyData,
+  setBlockState,
   signInAs,
   signOutDemo,
   toggleBookmark as toggleBookmarkFn,
@@ -30,12 +37,13 @@ import {
   upsertDraft,
 } from "@/lib/api.functions";
 import type { Bootstrap, Draft, Me, MyState } from "@/lib/api-types";
-import type { Comment, Flair, Post, ResearchBody } from "@/lib/types";
+import type { Comment, DemoNotification, Flair, Post, ResearchBody } from "@/lib/types";
 
 /*
  * App state. The server (Postgres) is the source of truth: the root route loads a Bootstrap
  * snapshot, this store applies changes optimistically and sends each one to a server function.
- * If a write fails we tell the user and reload the snapshot.
+ * If a write fails we tell the user and reload the snapshot. The snapshot is also refreshed
+ * every minute (and when the tab regains focus) while no writes are in flight.
  */
 
 export type { Draft };
@@ -45,13 +53,23 @@ export interface DemoUser {
   displayName: string;
 }
 
-type State = MyState & { me: Me; posts: Post[]; comments: Comment[] };
+type State = MyState & {
+  me: Me;
+  posts: Post[];
+  comments: Comment[];
+  commentCounts: Record<string, number>;
+  notifications: DemoNotification[];
+  hasMorePosts: boolean;
+};
 
 const fromBootstrap = (b: Bootstrap): State => ({
   ...b.mine,
   me: b.me,
   posts: b.posts,
-  comments: b.comments,
+  comments: [],
+  commentCounts: b.commentCounts,
+  notifications: b.notifications,
+  hasMorePosts: b.hasMorePosts,
 });
 
 export interface ComposerPrefill {
@@ -81,6 +99,14 @@ export interface NewPostInput {
   link?: string | undefined;
 }
 
+/** What "show more" should fetch beyond the loaded posts. */
+export interface MoreFilter {
+  community?: string;
+  company?: string;
+  instrument?: string;
+  author?: string;
+}
+
 const uid = (p: string) =>
   `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -95,6 +121,8 @@ function flip(map: Record<string, 1 | -1>, id: string, dir: 1 | -1) {
   return next;
 }
 
+const REFRESH_MS = 60_000;
+
 function useKaasuValue(initial: Bootstrap) {
   const router = useRouter();
   const [state, setState] = useState<State>(() => fromBootstrap(initial));
@@ -103,8 +131,9 @@ function useKaasuValue(initial: Bootstrap) {
     prefill: {},
   });
   const [searchOpen, setSearchOpen] = useState(false);
+  const pending = useRef(0);
 
-  // A fresh snapshot (after sign-in, reset or an explicit reload) replaces local state.
+  // A fresh snapshot (after sign-in, reset or a refresh) replaces local state.
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
@@ -114,18 +143,36 @@ function useKaasuValue(initial: Bootstrap) {
     setState(fromBootstrap(initial));
   }, [initial]);
 
-  /** Fire a write; on failure say so and reload the server's version of the truth. */
+  /** Fire a write; on failure say why and reload the server's version of the truth. */
   const run = useCallback(
     (write: Promise<unknown>) => {
-      write.catch(() => {
-        toast.error("Couldn't save that change", {
-          description: "Reloaded the latest from the server.",
+      pending.current++;
+      write
+        .catch((e: unknown) => {
+          toast.error("Couldn't save that change", {
+            description: e instanceof Error && e.message ? e.message : "Reloaded the latest.",
+          });
+          void router.invalidate();
+        })
+        .finally(() => {
+          pending.current--;
         });
-        void router.invalidate();
-      });
     },
     [router],
   );
+
+  // Keep fresh: other people's posts, replies and notifications arrive without a manual reload.
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible" && pending.current === 0) void router.invalidate();
+    };
+    const timer = window.setInterval(refresh, REFRESH_MS);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [router]);
 
   const me = state.me;
   const user: DemoUser | null = me.isGuest
@@ -139,12 +186,10 @@ function useKaasuValue(initial: Bootstrap) {
 
   const score = useCallback((p: Post) => p.votes + (state.postVotes[p.id] ?? 0), [state.postVotes]);
 
-  const commentCounts = useMemo(() => {
-    const m: Record<string, number> = {};
-    for (const c of state.comments) m[c.postId] = (m[c.postId] ?? 0) + 1;
-    return m;
-  }, [state.comments]);
-  const commentCount = useCallback((postId: string) => commentCounts[postId] ?? 0, [commentCounts]);
+  const commentCount = useCallback(
+    (postId: string) => state.commentCounts[postId] ?? 0,
+    [state.commentCounts],
+  );
 
   const commentsFor = useCallback(
     (postId: string) => state.comments.filter((c) => c.postId === postId),
@@ -202,9 +247,82 @@ function useKaasuValue(initial: Bootstrap) {
           createdAt: Date.now(),
           local: true,
         };
-        setState((s) => ({ ...s, comments: [...s.comments, c] }));
+        setState((s) => ({
+          ...s,
+          comments: [...s.comments, c],
+          commentCounts: { ...s.commentCounts, [postId]: (s.commentCounts[postId] ?? 0) + 1 },
+        }));
         run(createComment({ data: { id: c.id, postId, parentId, body } }));
         return c;
+      },
+      /** Fetches a discussion's thread (once per visit) and merges it into the store. */
+      loadComments: async (postId: string) => {
+        const fetched = await getComments({ data: { postId } });
+        setState((s) => {
+          const ids = new Set(fetched.map((c) => c.id));
+          // Keep comments written here that the fetch raced past.
+          const mineNew = s.comments.filter(
+            (c) => c.postId === postId && !ids.has(c.id) && c.local,
+          );
+          return {
+            ...s,
+            comments: [...s.comments.filter((c) => c.postId !== postId), ...fetched, ...mineNew],
+            commentCounts: { ...s.commentCounts, [postId]: fetched.length + mineNew.length },
+          };
+        });
+      },
+      /** Older posts beyond the loaded window, optionally for one community, company or author. */
+      loadMorePosts: async (filter: MoreFilter = {}) => {
+        const oldest = Math.min(...state.posts.map((p) => p.createdAt), Date.now());
+        const more = await getMorePosts({ data: { before: oldest, ...filter } });
+        setState((s) => {
+          const have = new Set(s.posts.map((p) => p.id));
+          return {
+            ...s,
+            posts: [...s.posts, ...more.posts.filter((p) => !have.has(p.id))],
+            hasMorePosts: filter && Object.keys(filter).length ? s.hasMorePosts : more.hasMore,
+          };
+        });
+        return more;
+      },
+      editPost: async (id: string, input: { title: string; body: string; tags: string[] }) => {
+        await editPost({ data: { id, ...input } });
+        setState((s) => ({
+          ...s,
+          posts: s.posts.map((p) => (p.id === id ? { ...p, ...input, editedAt: Date.now() } : p)),
+        }));
+      },
+      editComment: async (id: string, body: string) => {
+        await editComment({ data: { id, body } });
+        setState((s) => ({
+          ...s,
+          comments: s.comments.map((c) => (c.id === id ? { ...c, body, editedAt: Date.now() } : c)),
+        }));
+      },
+      deleteOwn: async (kind: "post" | "comment", id: string) => {
+        await deleteOwnContent({ data: { kind, id } });
+        setState((s) =>
+          kind === "post"
+            ? { ...s, posts: s.posts.filter((p) => p.id !== id) }
+            : {
+                ...s,
+                comments: s.comments.map((c) =>
+                  c.id === id ? { ...c, body: "[removed]", removed: true } : c,
+                ),
+              },
+        );
+      },
+      moderate: async (
+        kind: "post" | "comment",
+        id: string,
+        action: "remove" | "restore" | "lock" | "unlock" | "dismiss",
+      ) => {
+        await moderateContent({ data: { kind, id, action, note: null } });
+        await router.invalidate();
+      },
+      setBlock: async (username: string, kind: "block" | "mute" | "none") => {
+        await setBlockState({ data: { username, kind } });
+        await router.invalidate();
       },
       saveDraft: (d: Omit<Draft, "id" | "savedAt"> & { id?: string | undefined }) => {
         const id = d.id ?? uid("d");
@@ -246,23 +364,32 @@ function useKaasuValue(initial: Bootstrap) {
         await resetMyData();
         await router.invalidate();
       },
+      refresh: () => router.invalidate(),
       openComposer: (prefill: ComposerPrefill = {}) => setComposer({ open: true, prefill }),
       closeComposer: () => setComposer((c) => ({ ...c, open: false })),
       setSearchOpen,
     }),
-    [me.username, run, router],
+    // loadMorePosts reads state.posts, so it must see the latest list
+    [me.username, run, router, state.posts],
   );
 
   return {
     state: { ...state, user },
     hydrated: true,
-    me: { username: me.username, displayName: me.displayName },
+    me: {
+      username: me.username,
+      displayName: me.displayName,
+      isModerator: me.isModerator,
+      banned: !!me.banned,
+    },
     isSignedIn: !me.isGuest,
     posts,
     score,
     commentCount,
     commentsFor,
     allComments: state.comments,
+    notifications: state.notifications,
+    hasMorePosts: state.hasMorePosts,
     composer,
     searchOpen,
     ...actions,

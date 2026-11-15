@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { CreatePostDialog } from "@/components/kaasu/CreatePostDialog";
 import { Footer } from "@/components/kaasu/Footer";
+import { SuspendedBanner } from "@/components/kaasu/SuspendedBanner";
 import { MarketTicker } from "@/components/kaasu/MarketTicker";
 import { Navbar } from "@/components/kaasu/Navbar";
 import { SearchOverlay } from "@/components/kaasu/SearchOverlay";
@@ -142,6 +143,7 @@ function RootComponent() {
       <KaasuProvider initial={initial}>
         <TooltipProvider delayDuration={300}>
           <div className="sticky top-0 z-40">
+            <SuspendedBanner />
             <Navbar />
             <MarketTicker />
           </div>

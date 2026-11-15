@@ -45,7 +45,7 @@ const SECTIONS = [
   [
     "Reporting and moderation",
     [
-      "Use the Report option on any post or comment. Reports are saved to the prototype database.",
+      "Use the Report option on any post or comment. Reports go to a moderation queue that moderators review.",
       "In a live product, moderators review reports against these guidelines and community rules.",
     ],
   ],

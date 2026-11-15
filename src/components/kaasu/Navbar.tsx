@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LogOut, Menu, PenSquare, Search, User } from "lucide-react";
+import { LogOut, Menu, PenSquare, Search, Settings, ShieldCheck, User } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,7 @@ function composerContext(path: string): ComposerPrefill {
 }
 
 export function Navbar() {
-  const { setSearchOpen, openComposer: open, state, signOut } = useKaasu();
+  const { setSearchOpen, openComposer: open, state, signOut, me } = useKaasu();
   const path = useRouterState({ select: (s) => s.location.pathname });
   // Start a post in the context you're browsing: this community, company or market.
   const openComposer = () => open(composerContext(path));
@@ -122,6 +122,18 @@ export function Navbar() {
                   <User /> Profile
                 </Link>
               </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/settings">
+                  <Settings /> Settings
+                </Link>
+              </DropdownMenuItem>
+              {me.isModerator && (
+                <DropdownMenuItem asChild>
+                  <Link to="/moderation">
+                    <ShieldCheck /> Moderation
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onSelect={signOut}>
                 <LogOut /> Sign out
               </DropdownMenuItem>

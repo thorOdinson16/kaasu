@@ -1,6 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Plus } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { AppLayout } from "@/components/kaasu/AppLayout";
 import { DiscussionFeed } from "@/components/kaasu/DiscussionFeed";
@@ -11,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { communityBySlug } from "@/data/communities";
 import { userByName } from "@/data/users";
+import { getProfile, getUserComments } from "@/lib/api.functions";
 import { isResearch } from "@/lib/feed";
 import { fmtCompact } from "@/lib/format";
 import { useKaasu } from "@/lib/store";
@@ -25,42 +28,86 @@ export const Route = createFileRoute("/profile/$username")({
 
 function Profile() {
   const { username } = Route.useParams();
-  const { posts, allComments, me, state, toggleFollowUser } = useKaasu();
+  const { posts, me, state, toggleFollowUser, setBlock } = useKaasu();
   const [tab, setTab] = useState<(typeof TABS)[number]>("Posts");
   const seeded = userByName(username);
-  const isMe = username === me.username;
-  const myPosts = posts.filter((p) => p.author === username);
-  const myComments = allComments.filter((c) => c.author === username);
-  if (!seeded && !isMe && myPosts.length === 0 && myComments.length === 0) {
-    return <NotFoundPanel what="Contributor" />;
-  }
+  const isMe = username.toLowerCase() === me.username.toLowerCase();
+  const profile = useQuery({
+    queryKey: ["profile", username],
+    queryFn: () => getProfile({ data: { username } }),
+  });
+  const comments = useQuery({
+    queryKey: ["user-comments", username],
+    queryFn: () => getUserComments({ data: { username } }),
+    enabled: tab === "Comments",
+  });
+  const p = profile.data;
 
+  if (profile.isLoading && !seeded) {
+    return (
+      <AppLayout>
+        <p className="py-10 text-center text-sm text-muted-foreground">Loading profile…</p>
+      </AppLayout>
+    );
+  }
+  if (!seeded && !p) return <NotFoundPanel what="Contributor" />;
+
+  const myPosts = posts.filter((x) => x.author.toLowerCase() === username.toLowerCase());
   const following = state.followedUsers.includes(username);
-  const joined = (seeded?.communities ?? state.joined).map(communityBySlug).filter((c) => !!c);
+  const relationship = state.blocked[username];
+  const displayName = seeded?.displayName ?? p?.displayName ?? username;
+  const bio = seeded?.bio ?? p?.bio ?? "";
+  const interests = seeded?.interests ?? p?.interests ?? [];
+  const disclosures = seeded?.disclosures ?? p?.disclosures ?? [];
+  const followers = seeded?.followers ?? p?.followers ?? 0;
+  const followingCount = seeded?.following ?? p?.following ?? 0;
+  const joined = (seeded?.communities ?? (isMe ? state.joined : []))
+    .map(communityBySlug)
+    .filter((c) => !!c);
+
+  const block = (kind: "block" | "mute" | "none") =>
+    setBlock(username, kind)
+      .then(() =>
+        toast(kind === "none" ? `Undone for ${username}` : `${username} ${kind}d`, {
+          description:
+            kind === "block"
+              ? "Their posts and comments are hidden and they can't notify you."
+              : kind === "mute"
+                ? "Their posts and comments are hidden from you."
+                : undefined,
+        }),
+      )
+      .catch((e: unknown) =>
+        toast.error("Couldn't update that", {
+          description: e instanceof Error ? e.message : undefined,
+        }),
+      );
 
   const rail = (
     <>
-      <section className="panel p-4">
-        <h2 className="font-display text-sm font-semibold">Communities</h2>
-        <ul className="mt-3 space-y-2">
-          {joined.map((c) => (
-            <li key={c.slug}>
-              <Link
-                to="/community/$slug"
-                params={{ slug: c.slug }}
-                className="flex items-center gap-2 text-sm hover:underline"
-              >
-                <CommunityIcon slug={c.slug} className="size-6" /> {c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {joined.length > 0 && (
+        <section className="panel p-4">
+          <h2 className="font-display text-sm font-semibold">Communities</h2>
+          <ul className="mt-3 space-y-2">
+            {joined.map((c) => (
+              <li key={c.slug}>
+                <Link
+                  to="/community/$slug"
+                  params={{ slug: c.slug }}
+                  className="flex items-center gap-2 text-sm hover:underline"
+                >
+                  <CommunityIcon slug={c.slug} className="size-6" /> {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="panel p-4">
         <h2 className="font-display text-sm font-semibold">Disclosures</h2>
-        {seeded && seeded.disclosures.length > 0 ? (
+        {disclosures.length > 0 ? (
           <ul className="mt-2 space-y-2 text-sm">
-            {seeded.disclosures.map((d) => (
+            {disclosures.map((d) => (
               <li key={d.text}>
                 {d.text}{" "}
                 <span className="text-[11px] text-muted-foreground">
@@ -85,11 +132,14 @@ function Profile() {
         <div className="flex flex-wrap items-start gap-4">
           <UserAvatar username={username} className="size-16 text-lg" />
           <div className="min-w-0 flex-1">
-            <h1 className="font-display text-xl font-bold sm:text-2xl">
-              {seeded?.displayName ?? username}
-            </h1>
+            <h1 className="font-display text-xl font-bold sm:text-2xl">{displayName}</h1>
             <div className="text-xs text-muted-foreground">
-              @{username} · fictional demo contributor{seeded ? ` · joined ${seeded.joined}` : ""}
+              @{username}
+              {seeded
+                ? ` · fictional demo contributor · joined ${seeded.joined}`
+                : p
+                  ? ` · member since ${new Date(p.joinedAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}`
+                  : ""}
             </div>
             {seeded && (
               <div className="mt-2 flex flex-wrap gap-1">
@@ -102,38 +152,59 @@ function Profile() {
             )}
           </div>
           {!isMe && (
-            <Button
-              variant={following ? "selected" : "default"}
-              onClick={() => toggleFollowUser(username)}
-              aria-pressed={following}
-            >
-              {following ? <Check /> : <Plus />} {following ? "Following" : "Follow"}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant={following ? "selected" : "default"}
+                onClick={() => toggleFollowUser(username)}
+                aria-pressed={following}
+              >
+                {following ? <Check /> : <Plus />} {following ? "Following" : "Follow"}
+              </Button>
+              {!seeded && (
+                <>
+                  <Button
+                    variant="subtle"
+                    onClick={() => block(relationship === "mute" ? "none" : "mute")}
+                  >
+                    {relationship === "mute" ? "Unmute" : "Mute"}
+                  </Button>
+                  <Button
+                    variant="subtle"
+                    onClick={() => block(relationship === "block" ? "none" : "block")}
+                  >
+                    {relationship === "block" ? "Unblock" : "Block"}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+          {isMe && (
+            <Button variant="soft" asChild>
+              <Link to="/settings">Edit profile</Link>
             </Button>
           )}
         </div>
-        {seeded && (
-          <>
-            <p className="mt-3 text-sm">{seeded.bio}</p>
-            <div className="mt-3 flex flex-wrap gap-1">
-              {seeded.interests.map((i) => (
-                <Badge key={i} variant="flair">
-                  {i}
-                </Badge>
-              ))}
-            </div>
-            <div className="num mt-3 flex gap-5 text-xs text-muted-foreground">
-              <span>
-                <span className="text-foreground">{fmtCompact(seeded.followers)}</span> followers
-              </span>
-              <span>
-                <span className="text-foreground">{fmtCompact(seeded.following)}</span> following
-              </span>
-              <span>
-                <span className="text-foreground">{myPosts.length}</span> posts
-              </span>
-            </div>
-          </>
+        {bio && <p className="mt-3 text-sm">{bio}</p>}
+        {interests.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1">
+            {interests.map((i) => (
+              <Badge key={i} variant="flair">
+                {i}
+              </Badge>
+            ))}
+          </div>
         )}
+        <div className="num mt-3 flex gap-5 text-xs text-muted-foreground">
+          <span>
+            <span className="text-foreground">{fmtCompact(followers)}</span> followers
+          </span>
+          <span>
+            <span className="text-foreground">{fmtCompact(followingCount)}</span> following
+          </span>
+          <span>
+            <span className="text-foreground">{p?.posts ?? myPosts.length}</span> posts
+          </span>
+        </div>
       </header>
 
       <div className="mt-3 flex gap-1" role="tablist">
@@ -152,22 +223,29 @@ function Profile() {
       </div>
       <div className="mt-3">
         {tab === "Posts" && (
-          <DiscussionFeed posts={myPosts} empty={`${username} hasn't posted yet.`} />
+          <DiscussionFeed
+            posts={myPosts}
+            more={{ author: username }}
+            empty={`${username} hasn't posted yet.`}
+          />
         )}
         {tab === "Research" && (
           <DiscussionFeed
             posts={myPosts.filter(isResearch)}
+            more={{ author: username }}
             empty={`${username} hasn't published research yet.`}
           />
         )}
         {tab === "Comments" &&
-          (myComments.length === 0 ? (
+          (comments.isLoading ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">Loading comments…</p>
+          ) : (comments.data ?? []).length === 0 ? (
             <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
               No comments yet.
             </div>
           ) : (
             <div className="panel divide-y">
-              {myComments.map((c) => (
+              {(comments.data ?? []).map((c) => (
                 <Link
                   key={c.id}
                   to="/discussion/$id"

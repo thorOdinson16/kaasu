@@ -40,8 +40,8 @@ export function ReportDialog({
         <DialogHeader>
           <DialogTitle>Report this content</DialogTitle>
           <DialogDescription>
-            Reports help moderators keep discussions honest. In this prototype the report is stored
-            in the local database — no moderation team receives it yet.
+            Reports go to the moderation queue, where a moderator reviews them against the community
+            guidelines.
           </DialogDescription>
         </DialogHeader>
         <RadioGroup value={reason} onValueChange={setReason} className="gap-2">
@@ -63,8 +63,8 @@ export function ReportDialog({
             onClick={() => {
               report(targetId, reason);
               onOpenChange(false);
-              toast.success("Report saved", {
-                description: "Simulated — moderation workflows aren't connected in the prototype.",
+              toast.success("Report sent", {
+                description: "A moderator will review it. Thanks for helping keep Kaasu honest.",
               });
             }}
           >

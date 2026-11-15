@@ -1,5 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { Bookmark, EyeOff, Flag, MessageSquare, MoreHorizontal, Share2 } from "lucide-react";
+import {
+  Bookmark,
+  EyeOff,
+  Flag,
+  Lock,
+  LockOpen,
+  MessageSquare,
+  MoreHorizontal,
+  Pencil,
+  Share2,
+  ShieldX,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -14,6 +26,7 @@ import { copyLink } from "@/lib/links";
 import { useKaasu } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
+import { EditDialog } from "./EditDialog";
 import { ReportDialog } from "./ReportDialog";
 
 export function PostActions({
@@ -25,8 +38,11 @@ export function PostActions({
   comments: number;
   linkComments?: boolean;
 }) {
-  const { state, toggleBookmark, hidePost } = useKaasu();
+  const { state, toggleBookmark, hidePost, posts, me, deleteOwn, moderate } = useKaasu();
   const [reportOpen, setReportOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const post = posts.find((p) => p.id === postId);
+  const mine = !!post && post.author === me.username;
   const saved = state.bookmarks.includes(postId);
 
   return (
@@ -71,9 +87,66 @@ export function PostActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setReportOpen(true)}>
-            <Flag /> Report
-          </DropdownMenuItem>
+          {mine && post && (
+            <>
+              <DropdownMenuItem onSelect={() => setEditOpen(true)}>
+                <Pencil /> Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={async () => {
+                  if (!window.confirm("Delete this post? This can't be undone.")) return;
+                  try {
+                    await deleteOwn("post", postId);
+                    toast("Post deleted");
+                  } catch (e) {
+                    toast.error("Couldn't delete", {
+                      description: e instanceof Error ? e.message : undefined,
+                    });
+                  }
+                }}
+              >
+                <Trash2 /> Delete
+              </DropdownMenuItem>
+            </>
+          )}
+          {!mine && (
+            <DropdownMenuItem onSelect={() => setReportOpen(true)}>
+              <Flag /> Report
+            </DropdownMenuItem>
+          )}
+          {me.isModerator && post && (
+            <>
+              <DropdownMenuItem
+                onSelect={async () => {
+                  try {
+                    await moderate("post", postId, post.locked ? "unlock" : "lock");
+                    toast(post.locked ? "Discussion unlocked" : "Discussion locked");
+                  } catch (e) {
+                    toast.error("Couldn't update", {
+                      description: e instanceof Error ? e.message : undefined,
+                    });
+                  }
+                }}
+              >
+                {post.locked ? <LockOpen /> : <Lock />} {post.locked ? "Unlock" : "Lock"} (mod)
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={async () => {
+                  if (!window.confirm("Remove this post for everyone?")) return;
+                  try {
+                    await moderate("post", postId, "remove");
+                    toast("Post removed");
+                  } catch (e) {
+                    toast.error("Couldn't remove", {
+                      description: e instanceof Error ? e.message : undefined,
+                    });
+                  }
+                }}
+              >
+                <ShieldX /> Remove (mod)
+              </DropdownMenuItem>
+            </>
+          )}
           <DropdownMenuItem
             onSelect={() => {
               hidePost(postId);
@@ -85,6 +158,9 @@ export function PostActions({
         </DropdownMenuContent>
       </DropdownMenu>
       <ReportDialog targetId={postId} open={reportOpen} onOpenChange={setReportOpen} />
+      {post && (
+        <EditDialog target={{ kind: "post", post }} open={editOpen} onOpenChange={setEditOpen} />
+      )}
     </div>
   );
 }

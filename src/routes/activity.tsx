@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 
@@ -7,6 +8,7 @@ import { HomeRail } from "@/components/kaasu/HomeRail";
 import { SectionTitle } from "@/components/kaasu/Page";
 import { RichText } from "@/components/kaasu/RichText";
 import { Button } from "@/components/ui/button";
+import { getUserComments } from "@/lib/api.functions";
 import { useKaasu } from "@/lib/store";
 import { timeAgo } from "@/lib/time";
 
@@ -16,9 +18,13 @@ export const Route = createFileRoute("/activity")({
 });
 
 function Activity() {
-  const { posts, me, state, allComments, openComposer, deleteDraft, resetDemo } = useKaasu();
+  const { posts, me, state, openComposer, deleteDraft, resetDemo } = useKaasu();
   const myPosts = posts.filter((p) => p.author === me.username);
-  const myComments = allComments.filter((c) => c.author === me.username);
+  const commentsQuery = useQuery({
+    queryKey: ["user-comments", me.username],
+    queryFn: () => getUserComments({ data: { username: me.username } }),
+  });
+  const myComments = commentsQuery.data ?? [];
   const votedPosts = posts.filter((p) => state.postVotes[p.id]);
 
   return (

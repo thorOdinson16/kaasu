@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { Flag, MessageSquareReply, Minus, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Flag, Lock, MessageSquareReply, Minus, Pencil, Plus, ShieldX, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useKaasu } from "@/lib/store";
@@ -9,6 +10,7 @@ import type { Comment } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { CommentComposer } from "./CommentComposer";
+import { EditDialog } from "./EditDialog";
 import { UserAvatar } from "./Identity";
 import { ContributorBadge } from "./PostMeta";
 import { ReportDialog } from "./ReportDialog";
@@ -23,14 +25,20 @@ function CommentItem({
   sort,
   depth,
   opAuthor,
+  locked,
 }: {
   comment: Comment;
   childrenOf: (id: string) => Comment[];
   sort: (list: Comment[]) => Comment[];
   depth: number;
   opAuthor: string;
+  locked: boolean;
 }) {
-  const { state, voteComment } = useKaasu();
+  const { state, voteComment, me, deleteOwn, moderate } = useKaasu();
+  const [editOpen, setEditOpen] = useState(false);
+  const mine = comment.author === me.username && !comment.removed;
+  const fail = (what: string) => (e: unknown) =>
+    toast.error(what, { description: e instanceof Error ? e.message : undefined });
   const [collapsed, setCollapsed] = useState(false);
   const [replying, setReplying] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
@@ -71,6 +79,7 @@ function CommentItem({
             <span>·</span>
             <time>{timeAgo(comment.createdAt)}</time>
             {comment.local && <span className="text-primary">· new</span>}
+            {comment.editedAt && <span>· edited</span>}
             {collapsed && (
               <button
                 onClick={() => setCollapsed(false)}
@@ -83,37 +92,87 @@ function CommentItem({
           </div>
           {!collapsed && (
             <>
-              <RichText text={comment.body} className="mt-1 text-sm text-foreground/90" />
-              <div className="-ml-1 mt-1 flex items-center gap-1">
-                <VoteControl
-                  orientation="horizontal"
-                  size="sm"
-                  score={score}
-                  vote={vote}
-                  onVote={(d) => voteComment(comment.id, d)}
-                />
-                <Button variant="subtle" size="xs" onClick={() => setReplying((r) => !r)}>
-                  <MessageSquareReply /> Reply
-                </Button>
-                {kids.length > 0 && (
-                  <Button variant="subtle" size="xs" onClick={() => setCollapsed(true)}>
-                    <Minus /> Collapse
-                  </Button>
-                )}
-                <Button
-                  variant="subtle"
-                  size="xs"
-                  onClick={() => setReportOpen(true)}
-                  aria-label="Report comment"
-                >
-                  <Flag />
-                </Button>
-                <ReportDialog
-                  targetId={comment.id}
-                  open={reportOpen}
-                  onOpenChange={setReportOpen}
-                />
-              </div>
+              {comment.removed ? (
+                <p className="mt-1 text-sm italic text-muted-foreground">{comment.body}</p>
+              ) : (
+                <RichText text={comment.body} className="mt-1 text-sm text-foreground/90" />
+              )}
+              {!comment.removed && (
+                <div className="-ml-1 mt-1 flex items-center gap-1">
+                  <VoteControl
+                    orientation="horizontal"
+                    size="sm"
+                    score={score}
+                    vote={vote}
+                    onVote={(d) => voteComment(comment.id, d)}
+                  />
+                  {!locked && (
+                    <Button variant="subtle" size="xs" onClick={() => setReplying((r) => !r)}>
+                      <MessageSquareReply /> Reply
+                    </Button>
+                  )}
+                  {kids.length > 0 && (
+                    <Button variant="subtle" size="xs" onClick={() => setCollapsed(true)}>
+                      <Minus /> Collapse
+                    </Button>
+                  )}
+                  {mine ? (
+                    <>
+                      <Button
+                        variant="subtle"
+                        size="xs"
+                        onClick={() => setEditOpen(true)}
+                        aria-label="Edit comment"
+                      >
+                        <Pencil />
+                      </Button>
+                      <Button
+                        variant="subtle"
+                        size="xs"
+                        aria-label="Delete comment"
+                        onClick={() => {
+                          if (!window.confirm("Delete this comment?")) return;
+                          deleteOwn("comment", comment.id).catch(fail("Couldn't delete"));
+                        }}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      variant="subtle"
+                      size="xs"
+                      onClick={() => setReportOpen(true)}
+                      aria-label="Report comment"
+                    >
+                      <Flag />
+                    </Button>
+                  )}
+                  {me.isModerator && !mine && (
+                    <Button
+                      variant="subtle"
+                      size="xs"
+                      aria-label="Remove comment (moderator)"
+                      onClick={() => {
+                        if (!window.confirm("Remove this comment for everyone?")) return;
+                        moderate("comment", comment.id, "remove").catch(fail("Couldn't remove"));
+                      }}
+                    >
+                      <ShieldX />
+                    </Button>
+                  )}
+                  <ReportDialog
+                    targetId={comment.id}
+                    open={reportOpen}
+                    onOpenChange={setReportOpen}
+                  />
+                  <EditDialog
+                    target={{ kind: "comment", comment }}
+                    open={editOpen}
+                    onOpenChange={setEditOpen}
+                  />
+                </div>
+              )}
               {replying && (
                 <div className="mt-2">
                   <CommentComposer
@@ -135,6 +194,7 @@ function CommentItem({
                       sort={sort}
                       depth={depth + 1}
                       opAuthor={opAuthor}
+                      locked={locked}
                     />
                   ))}
                 </ul>
@@ -147,8 +207,27 @@ function CommentItem({
   );
 }
 
-export function CommentThread({ postId, opAuthor }: { postId: string; opAuthor: string }) {
-  const { commentsFor, state } = useKaasu();
+export function CommentThread({
+  postId,
+  opAuthor,
+  locked = false,
+}: {
+  postId: string;
+  opAuthor: string;
+  locked?: boolean;
+}) {
+  const { commentsFor, state, loadComments, me } = useKaasu();
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  useEffect(() => {
+    setLoading(true);
+    setLoadError(false);
+    loadComments(postId)
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false));
+    // fetch once per discussion; loadComments changes identity as state changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [postId]);
   const [sortBy, setSortBy] = useState<CommentSort>("Best");
   const all = commentsFor(postId);
 
@@ -190,9 +269,21 @@ export function CommentThread({ postId, opAuthor }: { postId: string; opAuthor: 
         </div>
       </div>
       <div className="mb-6">
-        <CommentComposer postId={postId} />
+        {locked && !me.isModerator ? (
+          <p className="flex items-center gap-2 rounded-md border bg-surface px-3 py-3 text-sm text-muted-foreground">
+            <Lock className="size-4" /> This discussion is locked. New comments are turned off.
+          </p>
+        ) : (
+          <CommentComposer postId={postId} />
+        )}
       </div>
-      {roots.length === 0 ? (
+      {loading && all.length === 0 ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">Loading comments…</p>
+      ) : loadError && all.length === 0 ? (
+        <p className="py-6 text-center text-sm text-down">
+          Couldn't load comments. Refresh to try again.
+        </p>
+      ) : roots.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
           No comments yet. Start the conversation — thoughtful questions count too.
         </div>
@@ -206,6 +297,7 @@ export function CommentThread({ postId, opAuthor }: { postId: string; opAuthor: 
               sort={sort}
               depth={0}
               opAuthor={opAuthor}
+              locked={locked && !me.isModerator}
             />
           ))}
         </ul>

@@ -16,10 +16,12 @@ import { Route as BothSidesRouteImport } from './routes/both-sides'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ModerationRouteImport } from './routes/moderation'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ResearchRouteImport } from './routes/research'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as CommunitiesIndexRouteImport } from './routes/communities.index'
 import { Route as CommunitySlugRouteImport } from './routes/community.$slug'
@@ -30,6 +32,7 @@ import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as NewsIdRouteImport } from './routes/news.$id'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as StockSymbolRouteImport } from './routes/stock.$symbol'
+import { Route as ApiAvatarUsernameRouteImport } from './routes/api.avatar.$username'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -66,6 +69,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModerationRoute = ModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
@@ -84,6 +92,11 @@ const SavedRoute = SavedRouteImport.update({
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -136,6 +149,11 @@ const StockSymbolRoute = StockSymbolRouteImport.update({
   path: '/stock/$symbol',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAvatarUsernameRoute = ApiAvatarUsernameRouteImport.update({
+  id: '/api/avatar/$username',
+  path: '/api/avatar/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -145,10 +163,12 @@ export interface FileRoutesByFullPath {
   '/discover': typeof DiscoverRoute
   '/guidelines': typeof GuidelinesRoute
   '/login': typeof LoginRoute
+  '/moderation': typeof ModerationRoute
   '/pricing': typeof PricingRoute
   '/research': typeof ResearchRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/discussion/$id': typeof DiscussionIdRoute
@@ -159,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/communities/': typeof CommunitiesIndexRoute
   '/markets/': typeof MarketsIndexRoute
   '/news/': typeof NewsIndexRoute
+  '/api/avatar/$username': typeof ApiAvatarUsernameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -168,10 +189,12 @@ export interface FileRoutesByTo {
   '/discover': typeof DiscoverRoute
   '/guidelines': typeof GuidelinesRoute
   '/login': typeof LoginRoute
+  '/moderation': typeof ModerationRoute
   '/pricing': typeof PricingRoute
   '/research': typeof ResearchRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/discussion/$id': typeof DiscussionIdRoute
@@ -182,6 +205,7 @@ export interface FileRoutesByTo {
   '/communities': typeof CommunitiesIndexRoute
   '/markets': typeof MarketsIndexRoute
   '/news': typeof NewsIndexRoute
+  '/api/avatar/$username': typeof ApiAvatarUsernameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -192,10 +216,12 @@ export interface FileRoutesById {
   '/discover': typeof DiscoverRoute
   '/guidelines': typeof GuidelinesRoute
   '/login': typeof LoginRoute
+  '/moderation': typeof ModerationRoute
   '/pricing': typeof PricingRoute
   '/research': typeof ResearchRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/discussion/$id': typeof DiscussionIdRoute
@@ -206,6 +232,7 @@ export interface FileRoutesById {
   '/communities/': typeof CommunitiesIndexRoute
   '/markets/': typeof MarketsIndexRoute
   '/news/': typeof NewsIndexRoute
+  '/api/avatar/$username': typeof ApiAvatarUsernameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -217,10 +244,12 @@ export interface FileRouteTypes {
     | '/discover'
     | '/guidelines'
     | '/login'
+    | '/moderation'
     | '/pricing'
     | '/research'
     | '/saved'
     | '/search'
+    | '/settings'
     | '/signup'
     | '/community/$slug'
     | '/discussion/$id'
@@ -231,6 +260,7 @@ export interface FileRouteTypes {
     | '/communities/'
     | '/markets/'
     | '/news/'
+    | '/api/avatar/$username'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -240,10 +270,12 @@ export interface FileRouteTypes {
     | '/discover'
     | '/guidelines'
     | '/login'
+    | '/moderation'
     | '/pricing'
     | '/research'
     | '/saved'
     | '/search'
+    | '/settings'
     | '/signup'
     | '/community/$slug'
     | '/discussion/$id'
@@ -254,6 +286,7 @@ export interface FileRouteTypes {
     | '/communities'
     | '/markets'
     | '/news'
+    | '/api/avatar/$username'
   id:
     | '__root__'
     | '/'
@@ -263,10 +296,12 @@ export interface FileRouteTypes {
     | '/discover'
     | '/guidelines'
     | '/login'
+    | '/moderation'
     | '/pricing'
     | '/research'
     | '/saved'
     | '/search'
+    | '/settings'
     | '/signup'
     | '/community/$slug'
     | '/discussion/$id'
@@ -277,6 +312,7 @@ export interface FileRouteTypes {
     | '/communities/'
     | '/markets/'
     | '/news/'
+    | '/api/avatar/$username'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -287,10 +323,12 @@ export interface RootRouteChildren {
   DiscoverRoute: typeof DiscoverRoute
   GuidelinesRoute: typeof GuidelinesRoute
   LoginRoute: typeof LoginRoute
+  ModerationRoute: typeof ModerationRoute
   PricingRoute: typeof PricingRoute
   ResearchRoute: typeof ResearchRoute
   SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
+  SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
   CommunitySlugRoute: typeof CommunitySlugRoute
   DiscussionIdRoute: typeof DiscussionIdRoute
@@ -301,6 +339,7 @@ export interface RootRouteChildren {
   CommunitiesIndexRoute: typeof CommunitiesIndexRoute
   MarketsIndexRoute: typeof MarketsIndexRoute
   NewsIndexRoute: typeof NewsIndexRoute
+  ApiAvatarUsernameRoute: typeof ApiAvatarUsernameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -354,6 +393,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/moderation': {
+      id: '/moderation'
+      path: '/moderation'
+      fullPath: '/moderation'
+      preLoaderRoute: typeof ModerationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
@@ -380,6 +426,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -452,6 +505,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StockSymbolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/avatar/$username': {
+      id: '/api/avatar/$username'
+      path: '/api/avatar/$username'
+      fullPath: '/api/avatar/$username'
+      preLoaderRoute: typeof ApiAvatarUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -463,10 +523,12 @@ const rootRouteChildren: RootRouteChildren = {
   DiscoverRoute: DiscoverRoute,
   GuidelinesRoute: GuidelinesRoute,
   LoginRoute: LoginRoute,
+  ModerationRoute: ModerationRoute,
   PricingRoute: PricingRoute,
   ResearchRoute: ResearchRoute,
   SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
+  SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
   CommunitySlugRoute: CommunitySlugRoute,
   DiscussionIdRoute: DiscussionIdRoute,
@@ -477,6 +539,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommunitiesIndexRoute: CommunitiesIndexRoute,
   MarketsIndexRoute: MarketsIndexRoute,
   NewsIndexRoute: NewsIndexRoute,
+  ApiAvatarUsernameRoute: ApiAvatarUsernameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -5,13 +5,14 @@ import {
   Building2,
   FileText,
   Info,
+  ShieldAlert,
+  UserPlus,
   MessageSquareReply,
   TrendingUp,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { seedNotifications } from "@/data/notifications";
 import { useKaasu } from "@/lib/store";
 import { timeAgo } from "@/lib/time";
 import type { DemoNotification } from "@/lib/types";
@@ -24,6 +25,8 @@ const ICON: Record<DemoNotification["kind"], typeof Bell> = {
   company: Building2,
   community: TrendingUp,
   research: FileText,
+  follow: UserPlus,
+  moderation: ShieldAlert,
   system: Info,
 };
 
@@ -74,8 +77,7 @@ function NotificationLink({
 }
 
 export function NotificationPanel() {
-  const { state, markNotificationsRead, hydrated } = useKaasu();
-  const list = seedNotifications;
+  const { state, markNotificationsRead, hydrated, notifications: list } = useKaasu();
   const unread = hydrated ? list.filter((n) => !state.readNotifications.includes(n.id)).length : 0;
 
   return (
@@ -100,7 +102,7 @@ export function NotificationPanel() {
           <div>
             <div className="font-display font-semibold">Notifications</div>
             <div className="text-[11px] text-muted-foreground">
-              Local demo notifications · fictional contributors
+              Replies, votes, follows and moderator notices
             </div>
           </div>
           <Button
@@ -113,6 +115,11 @@ export function NotificationPanel() {
           </Button>
         </div>
         <div className="max-h-96 overflow-y-auto p-1.5">
+          {list.length === 0 && (
+            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+              No notifications yet. Replies, votes and follows will show up here.
+            </p>
+          )}
           {list.map((n) => {
             const Icon = ICON[n.kind];
             const isUnread = !state.readNotifications.includes(n.id);

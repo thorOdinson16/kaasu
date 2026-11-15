@@ -133,6 +133,7 @@ function CommunityPage() {
       <div className="mt-3">
         <DiscussionFeed
           posts={list}
+          more={{ community: c.slug }}
           showCommunity={false}
           empty="Nothing here yet with these filters. Be the first to post."
         />

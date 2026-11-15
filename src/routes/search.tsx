@@ -8,6 +8,7 @@ import { CommunityIcon, CompanyLogo, UserAvatar } from "@/components/kaasu/Ident
 import { Page, SectionTitle } from "@/components/kaasu/Page";
 import { Input } from "@/components/ui/input";
 import { useQuotes } from "@/lib/quotes";
+import { asContributors, useServerSearch } from "@/lib/use-server-search";
 import { EXAMPLE_SEARCHES, runSearch, SEARCH_TYPES, type SearchType } from "@/lib/search";
 import { useKaasu } from "@/lib/store";
 import { formatDate } from "@/lib/time";
@@ -32,11 +33,14 @@ function SearchPage() {
   useEffect(() => setText(q), [q]);
   const active: SearchType = SEARCH_TYPES.find((t) => t === type) ?? "all";
   const { company, instrument } = useQuotes();
+  const { remote } = useServerSearch(q);
   const found = q.trim() ? runSearch(q, posts) : null;
   const r = found && {
     ...found,
     companies: found.companies.map(company),
     markets: found.markets.map(instrument),
+    discussions: remote ? remote.posts : found.discussions,
+    contributors: remote ? asContributors(remote.users) : found.contributors,
   };
   const show = (t: SearchType) => active === "all" || active === t;
   const total = r

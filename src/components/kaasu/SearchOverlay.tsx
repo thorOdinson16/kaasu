@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useQuotes } from "@/lib/quotes";
+import { asContributors, useServerSearch } from "@/lib/use-server-search";
 import { EXAMPLE_SEARCHES, runSearch } from "@/lib/search";
 import { useKaasu } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -52,7 +53,8 @@ export function SearchOverlay() {
   }, [setSearchOpen]);
 
   const { company, instrument } = useQuotes();
-  const r = useMemo(() => {
+  const { remote } = useServerSearch(q);
+  const local = useMemo(() => {
     const base = runSearch(q, posts);
     return {
       ...base,
@@ -60,6 +62,12 @@ export function SearchOverlay() {
       markets: base.markets.map(instrument),
     };
   }, [q, posts, company, instrument]);
+  // Discussions and people come from the server's full-text index once it answers.
+  const r = {
+    ...local,
+    discussions: remote ? remote.posts : local.discussions,
+    contributors: remote ? asContributors(remote.users) : local.contributors,
+  };
   const close = () => setSearchOpen(false);
   const show = (g: Group) => filter === "All" || filter === g;
   const total =

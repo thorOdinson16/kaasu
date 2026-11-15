@@ -212,6 +212,7 @@ function Company() {
             <div className="mt-3">
               <DiscussionFeed
                 posts={list}
+                more={{ company: c.symbol }}
                 showCommunity={false}
                 empty={`No ${filter.toLowerCase()} discussions about ${c.name} yet. Start one above.`}
               />
@@ -341,6 +342,7 @@ function Company() {
         {tab === "research" && (
           <DiscussionFeed
             posts={mine.filter(isResearch)}
+            more={{ company: c.symbol }}
             showCommunity={false}
             empty={`No research on ${c.name} yet. Publish a detailed analysis from the composer.`}
           />

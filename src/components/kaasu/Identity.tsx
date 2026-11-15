@@ -15,7 +15,7 @@ import {
   ScanSearch,
   type LucideIcon,
 } from "lucide-react";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 
 import { communityBySlug } from "@/data/communities";
 import { companyBySymbol } from "@/data/companies";
@@ -66,6 +66,9 @@ function hashHue(s: string) {
 
 export function UserAvatar({ username, className }: { username: string; className?: string }) {
   const u = userByName(username);
+  // Real (non-seeded, non-guest) people may have uploaded a picture; fall back to initials.
+  const [noPicture, setNoPicture] = useState(false);
+  const mayHavePicture = !u && !username.startsWith("guest-") && !noPicture;
   const hue = u?.hue ?? hashHue(username);
   const initials = (u?.displayName ?? username)
     .split(/[\s_]+|(?=[A-Z])/)
@@ -77,12 +80,21 @@ export function UserAvatar({ username, className }: { username: string; classNam
     <span
       style={hueStyle(hue)}
       className={cn(
-        "tint inline-flex size-6 shrink-0 items-center justify-center rounded-full font-display text-[10px] font-bold",
+        "tint relative inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full font-display text-[10px] font-bold",
         className,
       )}
       aria-hidden="true"
     >
       {initials}
+      {mayHavePicture && (
+        <img
+          src={`/api/avatar/${encodeURIComponent(username)}`}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 size-full object-cover"
+          onError={() => setNoPicture(true)}
+        />
+      )}
     </span>
   );
 }
