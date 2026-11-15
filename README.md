@@ -15,18 +15,25 @@ Kaasu is a Reddit-style social network for financial markets. People discuss sto
 - **Both Sides of the Market:** bullish and bearish perspectives side by side.
 - **Search, profiles, notifications, saved posts and pricing.**
 
-> **Prototype:** posts, news, users and activity are synthetic demo data. Market prices, charts, company fundamentals and headlines come from Yahoo Finance (unofficial, for prototyping only), falling back to labelled demo prices if the feed is unavailable. State is stored on-device, and nothing is published to a real network. Nothing here is investment advice.
+> **Prototype:** posts, news, users and activity are synthetic demo data. Market prices, charts, company fundamentals and headlines come from Yahoo Finance (unofficial, for prototyping only), falling back to labelled demo prices if the feed is unavailable. Activity is stored in a local PostgreSQL database; nothing is published to a real network. Nothing here is investment advice.
 
 ## Tech stack
 
-TanStack Start, React, TypeScript, Vite, Tailwind CSS, shadcn/ui (Radix), Recharts, Vitest.
+TanStack Start, React, TypeScript, Vite, Tailwind CSS, shadcn/ui (Radix), Recharts, PostgreSQL (`pg`), Vitest.
 
 ## Getting started
 
+Requires Node 20+ and a local PostgreSQL server.
+
 ```sh
 npm i
+cp .env.example .env.local   # then set DATABASE_URL to your local Postgres
+createdb kaasu               # or create the database with psql
+npm run db:reset             # applies db/migrations and loads the demo content
 npm run dev
 ```
+
+Database scripts: `npm run db:migrate` (apply new migrations), `npm run db:seed` (reload demo content), `npm run db:reset` (drop, migrate and seed; local only).
 
 Other scripts: `npm run build`, `npm test`, `npm run test:e2e` (browser flow check; start the dev server first), `npm run lint`, `npm run format`.
 
@@ -36,8 +43,12 @@ Other scripts: `npm run build`, `npm test`, `npm run test:e2e` (browser flow che
 src/
   components/kaasu/   UI components (feed, cards, navbar, charts, widgets)
   data/               synthetic demo data
-  lib/                store, feed ranking, search, types, formatting
+  lib/                store, server functions, feed ranking, search, types, formatting
+  server/             server-only code (Postgres pool, demo sessions)
   routes/             file-based routes
+db/migrations/        plain SQL schema
+scripts/              migrate and seed scripts
+e2e/                  browser end-to-end test
 ```
 
 ## Docs

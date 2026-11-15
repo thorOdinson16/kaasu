@@ -7,6 +7,8 @@
 - [x] Verify the 20-step demo flow end-to-end in the browser (`npm run test:e2e`)
 - [x] Live data (prototype): delayed Yahoo Finance quotes, charts, fundamentals and headlines
 - [ ] Licensed market-data provider (Yahoo's endpoints are unofficial)
-- [ ] Real backend: auth, database, shared posts, votes and notifications
+- [x] Local PostgreSQL backend: sessions, posts, comments, votes, bookmarks, follows, drafts, reports
+- [ ] Migrate to Supabase: Auth, row-level security, hosted Postgres
+- [ ] Real-time updates and notification generation (currently seeded demo notifications)
 - [ ] Real news integration with licensed attribution
 - [ ] Deploy target, mobile and accessibility pass

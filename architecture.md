@@ -145,7 +145,9 @@ Never sacrifice the discussion experience for financial dashboards.
 - **Stack:** React, TypeScript, Tailwind, shadcn/ui, Lucide, Recharts, routing, Supabase-ready architecture. The repo currently uses TanStack Start with Vite.
 - **Components:** Navbar, MarketTicker, sidebars, DiscussionFeed, DiscussionCard, PostComposer, PostDetail, CommentThread, CommentComposer, CommunityCard, StockSummaryCard, StockChart, NewsCard, widgets, NotificationPanel, SearchOverlay, PricingCard, Footer. Keep them small and reusable, never one giant component.
 - **Entities:** users, companies, instruments, communities, posts, comments, votes, bookmarks, follows, news, research, theses, notifications, disclosures.
-- **State:** local state and local storage for demo interactions. Keep the code ready for a real database and authentication.
+- **Backend:** local PostgreSQL via the `pg` driver, reached only through server functions (`src/lib/api.functions.ts`). The schema is plain SQL in `db/migrations` and maps onto Supabase: `users` becomes a profile table keyed by `auth.users.id`, and the cookie `sessions` table goes away. Catalogue content (companies, instruments, communities, news explainers) stays in code and is referenced by slug or symbol.
+- **State:** the root route loads one `Bootstrap` snapshot (user, posts, comments, votes, bookmarks, follows, drafts). The store applies changes optimistically, sends each to a server function, and reloads the snapshot if a write fails.
+- **Auth (demo only):** every visitor gets an anonymous guest user and a hashed-token session cookie; picking a name upgrades the guest. There are no passwords, so this is for local development and is replaced by Supabase Auth.
 
 ## 7. Trust, safety and data
 

@@ -192,6 +192,33 @@ await step("pricing monthly/annual toggle", async () => {
   await page.getByText("₹166").first().waitFor();
 });
 
+console.log("Database persistence");
+await step("a vote survives a reload (cookie session + Postgres)", async () => {
+  await go("/discussion/p3");
+  const up = page.locator("article").first().getByRole("button", { name: "Upvote" });
+  if ((await up.getAttribute("aria-pressed")) !== "true") await up.click();
+  await page.waitForTimeout(500);
+  await go("/discussion/p3");
+  const again = page.locator("article").first().getByRole("button", { name: "Upvote" });
+  expect((await again.getAttribute("aria-pressed")) === "true", "vote lost after reload");
+});
+await step("a new visitor sees shared posts but not my private state", async () => {
+  const other = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const p2 = await other.newPage();
+  await p2.goto(BASE + "/saved", { waitUntil: "load" });
+  await p2.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
+  expect((await p2.locator("article").count()) === 0, "another visitor sees my saved posts");
+  await p2.goto(BASE + "/", { waitUntil: "load" });
+  await p2.getByText("E2E: is the rally broad enough?").first().waitFor();
+  await other.close();
+});
+await step("demo sign-in refuses a seeded contributor's name", async () => {
+  await go("/login");
+  await page.getByLabel("Username").fill("MarketObserver");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByText(/belongs to a demo contributor/).waitFor();
+});
+
 console.log("Route sweep");
 const ROUTES = [
   "/",
