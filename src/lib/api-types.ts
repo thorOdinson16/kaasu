@@ -17,6 +17,9 @@ export interface Me {
   displayName: string;
   /** anonymous visitor who hasn't picked a name yet */
   isGuest: boolean;
+  isModerator: boolean;
+  /** suspended accounts can read but not write */
+  banned?: boolean;
 }
 
 /** Everything the signed-in (or guest) user has done: votes, saves, follows, drafts… */

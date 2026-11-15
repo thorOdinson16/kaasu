@@ -23,19 +23,23 @@ interface Row {
   username: string;
   display_name: string;
   is_guest: boolean;
+  is_moderator: boolean;
+  banned_at: Date | null;
 }
 const toMe = (r: Row): Me => ({
   id: r.id,
   username: r.username,
   displayName: r.display_name,
   isGuest: r.is_guest,
+  isModerator: r.is_moderator,
+  banned: r.banned_at !== null,
 });
 
 export async function currentUser(): Promise<Me | null> {
   const token = getCookie(COOKIE);
   if (!token) return null;
   const { rows } = await query<Row>(
-    `select u.id, u.username, u.display_name, u.is_guest
+    `select u.id, u.username, u.display_name, u.is_guest, u.is_moderator, u.banned_at
        from sessions s join users u on u.id = s.user_id
       where s.token_hash = $1 and s.expires_at > now()`,
     [hash(token)],
@@ -65,7 +69,7 @@ async function createGuest(): Promise<Me> {
     const { rows } = await query<Row>(
       `insert into users (username, display_name, is_guest) values ($1, 'Demo Guest', true)
        on conflict (lower(username)) do nothing
-       returning id, username, display_name, is_guest`,
+       returning id, username, display_name, is_guest, is_moderator, banned_at`,
       [username],
     );
     const row = rows[0];
