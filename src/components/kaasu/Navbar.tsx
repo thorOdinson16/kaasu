@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { LogOut, Menu, PenSquare, Search, User } from "lucide-react";
 import { useState } from "react";
 
@@ -12,7 +12,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { useKaasu } from "@/lib/store";
+import { communityBySlug } from "@/data/communities";
+import { companyBySymbol } from "@/data/companies";
+import { instrumentById } from "@/data/instruments";
+import { useKaasu, type ComposerPrefill } from "@/lib/store";
 
 import { UserAvatar } from "./Identity";
 import { KaasuLogo } from "./Logo";
@@ -28,8 +31,26 @@ const NAV = [
   { label: "Research", to: "/research" },
 ] as const;
 
+function composerContext(path: string): ComposerPrefill {
+  const [, kind, raw] = path.split("/");
+  const id = raw ? decodeURIComponent(raw) : "";
+  if (kind === "community" && communityBySlug(id)) return { community: id };
+  if (kind === "stock") {
+    const c = companyBySymbol(id);
+    if (c) return { companies: [c.symbol], community: c.community };
+  }
+  if (kind === "markets") {
+    const i = instrumentById(id);
+    if (i) return { instruments: [i.id], community: i.community };
+  }
+  return {};
+}
+
 export function Navbar() {
-  const { setSearchOpen, openComposer, state, signOut } = useKaasu();
+  const { setSearchOpen, openComposer: open, state, signOut } = useKaasu();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  // Start a post in the context you're browsing: this community, company or market.
+  const openComposer = () => open(composerContext(path));
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (

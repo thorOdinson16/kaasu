@@ -4,7 +4,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -120,7 +119,6 @@ function useKaasuValue() {
     prefill: {},
   });
   const [searchOpen, setSearchOpen] = useState(false);
-  const loaded = useRef(false);
 
   useEffect(() => {
     try {
@@ -129,18 +127,19 @@ function useKaasuValue() {
     } catch {
       /* corrupted demo state — start fresh */
     }
-    loaded.current = true;
     setHydrated(true);
   }, []);
 
+  // Persist only once the stored state has been applied; otherwise the first render's defaults
+  // would overwrite what was saved (and React StrictMode's double effect run would lose it).
   useEffect(() => {
-    if (!loaded.current) return;
+    if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       /* storage full (e.g. large images) — keep in memory */
     }
-  }, [state]);
+  }, [state, hydrated]);
 
   const me = state.user ?? GUEST;
 

@@ -50,6 +50,7 @@ function SearchPage() {
 
   return (
     <Page>
+      <h1 className="sr-only">Search</h1>
       <form
         onSubmit={(e) => {
           e.preventDefault();
