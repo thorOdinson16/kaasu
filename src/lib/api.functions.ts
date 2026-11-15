@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import * as actions from "@/server/actions.server";
+import * as moderation from "@/server/moderation.server";
+import * as social from "@/server/social.server";
 import { endSession, requireUser, startSession } from "@/server/auth.server";
 import { guard } from "@/server/errors";
 import * as V from "@/server/validate";
@@ -92,4 +94,83 @@ export const resetMyData = createServerFn({ method: "POST" }).handler(() =>
     await endSession();
     await actions.deleteUserData(me.id);
   }),
+);
+
+// ── moderation ───────────────────────────────────────────────────────────────────────────
+export const getModerationQueue = createServerFn({ method: "GET" }).handler(() =>
+  guard(async () => moderation.listQueue(await requireUser())),
+);
+
+export const getAuditLog = createServerFn({ method: "GET" }).handler(() =>
+  guard(async () => moderation.listAudit(await requireUser())),
+);
+
+export const moderateContent = createServerFn({ method: "POST" })
+  .inputValidator(V.parseModerate)
+  .handler(({ data }) => guard(async () => moderation.moderate(await requireUser(), data)));
+
+export const setUserBan = createServerFn({ method: "POST" })
+  .inputValidator(V.parseBan)
+  .handler(({ data }) => guard(async () => moderation.setBan(await requireUser(), data)));
+
+// ── lazy reads and search ────────────────────────────────────────────────────────────────
+export const getComments = createServerFn({ method: "GET" })
+  .inputValidator(V.parsePostId)
+  .handler(({ data }) => guard(async () => actions.getComments(await requireUser(), data)));
+
+export const getUserComments = createServerFn({ method: "GET" })
+  .inputValidator(V.parseUserParam)
+  .handler(({ data }) => guard(async () => actions.getUserComments(await requireUser(), data)));
+
+export const getMorePosts = createServerFn({ method: "POST" })
+  .inputValidator(V.parseMorePosts)
+  .handler(({ data }) => guard(async () => actions.morePosts(await requireUser(), data)));
+
+export const searchContent = createServerFn({ method: "GET" })
+  .inputValidator(V.parseSearchQuery)
+  .handler(({ data }) => guard(async () => actions.search(await requireUser(), data)));
+
+// ── own content, blocking, profiles, settings ────────────────────────────────────────────
+export const editPost = createServerFn({ method: "POST" })
+  .inputValidator(V.parseEditPost)
+  .handler(({ data }) => guard(async () => social.editPost(await requireUser(), data)));
+
+export const editComment = createServerFn({ method: "POST" })
+  .inputValidator(V.parseEditComment)
+  .handler(({ data }) => guard(async () => social.editComment(await requireUser(), data)));
+
+export const deleteOwnContent = createServerFn({ method: "POST" })
+  .inputValidator(V.parseDeleteOwn)
+  .handler(({ data }) => guard(async () => social.deleteOwn(await requireUser(), data)));
+
+export const setBlockState = createServerFn({ method: "POST" })
+  .inputValidator(V.parseBlock)
+  .handler(({ data }) => guard(async () => social.setBlock(await requireUser(), data)));
+
+export const getProfile = createServerFn({ method: "GET" })
+  .inputValidator(V.parseUserParam)
+  .handler(({ data }) => guard(async () => social.getProfile(await requireUser(), data)));
+
+export const getSettings = createServerFn({ method: "GET" }).handler(() =>
+  guard(async () => social.getSettings(await requireUser())),
+);
+
+export const updateProfile = createServerFn({ method: "POST" })
+  .inputValidator(V.parseProfile)
+  .handler(({ data }) => guard(async () => social.updateProfile(await requireUser(), data)));
+
+export const saveNotifyPrefs = createServerFn({ method: "POST" })
+  .inputValidator(V.parseNotifyPrefs)
+  .handler(({ data }) => guard(async () => social.setNotifyPrefs(await requireUser(), data)));
+
+export const uploadAvatar = createServerFn({ method: "POST" })
+  .inputValidator(V.parseAvatar)
+  .handler(({ data }) => guard(async () => social.setAvatar(await requireUser(), data)));
+
+export const removeAvatar = createServerFn({ method: "POST" }).handler(() =>
+  guard(async () => social.clearAvatar(await requireUser())),
+);
+
+export const downloadMyData = createServerFn({ method: "GET" }).handler(() =>
+  guard(async () => social.exportMyData(await requireUser())),
 );

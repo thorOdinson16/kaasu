@@ -132,6 +132,10 @@ export interface Post {
   image?: string | undefined;
   link?: string | undefined;
   /** true when created by a real (non-seeded) user rather than the fictional demo content */
+  /** moderators closed the thread to new comments */
+  locked?: boolean | undefined;
+  /** epoch ms of the author's last edit */
+  editedAt?: number | undefined;
   local?: boolean | undefined;
 }
 
@@ -143,6 +147,9 @@ export interface Comment {
   body: string;
   votes: number;
   createdAt: number;
+  /** removed by a moderator or its author; the body is a placeholder */
+  removed?: boolean | undefined;
+  editedAt?: number | undefined;
   local?: boolean | undefined;
 }
 
@@ -183,7 +190,16 @@ export interface BothSides {
 
 export interface DemoNotification {
   id: string;
-  kind: "reply" | "comment" | "upvote" | "company" | "community" | "research" | "system";
+  kind:
+    | "reply"
+    | "comment"
+    | "upvote"
+    | "company"
+    | "community"
+    | "research"
+    | "follow"
+    | "moderation"
+    | "system";
   text: string;
   createdAt: number;
   to: { kind: "discussion" | "stock" | "community" | "profile"; id: string };

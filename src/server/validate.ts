@@ -34,7 +34,8 @@ export const USERNAME_RE = /^[A-Za-z0-9_-]{3,24}$/;
 // ── votes, saves, follows, joins ─────────────────────────────────────────────────────────
 export const parseVote = (d: unknown) => {
   if (!isObj(d)) return bad("input");
-  const kind = d["kind"] === "comment" ? "comment" : d["kind"] === "post" ? "post" : bad("kind");
+  const kind: "post" | "comment" =
+    d["kind"] === "comment" ? "comment" : d["kind"] === "post" ? "post" : bad("kind");
   return { kind, id: idOf(d["id"]), dir: dirOf(d["dir"]) };
 };
 export const parseId = (d: unknown) => ({ id: idOf(field(d, "id")) });
@@ -140,3 +141,104 @@ export const parseSignIn = (d: unknown) => {
   if (!USERNAME_RE.test(username) || /^guest-/i.test(username)) return bad("username");
   return { username };
 };
+
+// ── moderation ───────────────────────────────────────────────────────────────────────────
+export const MOD_ACTIONS = ["remove", "restore", "lock", "unlock", "dismiss"] as const;
+export type ModAction = (typeof MOD_ACTIONS)[number];
+
+export const parseModerate = (d: unknown) => {
+  if (!isObj(d)) return bad("action");
+  const action = MOD_ACTIONS.find((a) => a === d["action"]) ?? bad("action");
+  const kind: "post" | "comment" =
+    d["kind"] === "comment" ? "comment" : d["kind"] === "post" ? "post" : bad("kind");
+  if (kind === "comment" && (action === "lock" || action === "unlock")) return bad("action");
+  return { kind, id: idOf(d["id"]), action, note: optStr(d["note"], "note", 500) };
+};
+
+export const parseBan = (d: unknown) => {
+  if (!isObj(d)) return bad("input");
+  return { username: str(d["username"], "user", 24, 3), banned: d["banned"] === true };
+};
+
+// ── editing, blocking, profiles, settings ────────────────────────────────────────────────
+export const parseEditPost = (d: unknown) => {
+  if (!isObj(d)) return bad("post");
+  return {
+    id: idOf(d["id"]),
+    title: str(d["title"], "title", 300, 3),
+    body: str(d["body"], "body", 20000),
+    tags: strArr(d["tags"], "tags", 20, 60),
+  };
+};
+export const parseEditComment = (d: unknown) => {
+  if (!isObj(d)) return bad("comment");
+  return { id: idOf(d["id"]), body: str(d["body"], "comment", 10000, 2) };
+};
+export const parseDeleteOwn = (d: unknown) => {
+  if (!isObj(d)) return bad("input");
+  const kind: "post" | "comment" =
+    d["kind"] === "comment" ? "comment" : d["kind"] === "post" ? "post" : bad("kind");
+  return { kind, id: idOf(d["id"]) };
+};
+export const parseBlock = (d: unknown) => {
+  if (!isObj(d)) return bad("input");
+  const kind =
+    d["kind"] === "block" || d["kind"] === "mute" || d["kind"] === "none" ? d["kind"] : bad("kind");
+  return { username: str(d["username"], "user", 24, 3), kind };
+};
+
+export const NOTIFY_KINDS = [
+  "reply",
+  "comment",
+  "upvote",
+  "company",
+  "research",
+  "follow",
+] as const;
+export const parseNotifyPrefs = (d: unknown) => {
+  if (!isObj(d)) return bad("preferences");
+  const prefs: Record<string, boolean> = {};
+  for (const k of NOTIFY_KINDS) prefs[k] = d[k] !== false;
+  return { prefs };
+};
+
+export const parseProfile = (d: unknown) => {
+  if (!isObj(d)) return bad("profile");
+  const disclosures = Array.isArray(d["disclosures"]) ? d["disclosures"] : [];
+  if (disclosures.length > 5) return bad("disclosures");
+  return {
+    displayName: str(d["displayName"], "name", 40, 1).trim(),
+    bio: str(d["bio"] ?? "", "bio", 500),
+    interests: strArr(d["interests"] ?? [], "interests", 10, 40),
+    disclosures: disclosures.map((x) => ({ text: str(x, "disclosure", 200, 1), verified: false })),
+  };
+};
+
+const AVATAR_RE = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/;
+export const parseAvatar = (d: unknown) => {
+  const url = str(field(d, "dataUrl"), "image", 400_000, 20);
+  const m = AVATAR_RE.exec(url);
+  if (!m) return bad("image");
+  return { type: m[1]!, base64: m[2]! };
+};
+
+// ── lazy loading and search ──────────────────────────────────────────────────────────────
+export const parsePostId = (d: unknown) => ({ postId: idOf(field(d, "postId"), "post") });
+export const parseUserParam = (d: unknown) => ({
+  username: str(field(d, "username"), "user", 24, 3),
+});
+export const parseMorePosts = (d: unknown) => {
+  if (!isObj(d)) return bad("input");
+  const before =
+    typeof d["before"] === "number" && Number.isFinite(d["before"]) ? d["before"] : bad("cursor");
+  return {
+    before,
+    community: optStr(d["community"], "community", 60),
+    company: optStr(d["company"], "company", 20),
+    instrument: optStr(d["instrument"], "instrument", 20),
+    author: optStr(d["author"], "author", 24),
+  };
+};
+export const parseSearchQuery = (d: unknown) => ({
+  q: str(field(d, "q"), "query", 80, 1).trim(),
+});

@@ -1,154 +1,21 @@
-import type { Bootstrap, Draft, Me, MyState } from "@/lib/api-types";
-import type { Comment, Flair, Post, ResearchBody } from "@/lib/types";
+import type { Me } from "@/lib/api-types";
+import { companyBySymbol } from "@/data/companies";
 
-import { ActionError } from "./errors";
+import { gate, type Input } from "./common.server";
 import { query } from "./db.server";
-import { rateLimit, type Rule } from "./ratelimit.server";
+import { ActionError } from "./errors";
+import { notify } from "./notify.server";
 import type * as V from "./validate";
+
+export { gate };
+export { bootstrap, getComments, getUserComments, morePosts, search } from "./content.server";
 
 /*
  * Business logic, independent of HTTP and cookies: every function takes the acting user.
  * `src/lib/api.functions.ts` wraps these as server functions; tests call them directly.
  */
 
-type Input<F extends (d: unknown) => unknown> = ReturnType<F>;
-
-/** Every write goes through here: suspended accounts are refused and abuse is rate-limited. */
-export function gate(me: Me, rule: Rule) {
-  if (me.banned) throw new ActionError("This account is suspended.", 403);
-  rateLimit(me.id, rule);
-}
-
-// ── bootstrap: everything the app needs to render, in one round trip ─────────────────────
-interface PostRow {
-  id: string;
-  author: string;
-  is_seed: boolean;
-  community: string;
-  flair: Flair;
-  title: string;
-  body: string;
-  tags: string[];
-  companies: string[];
-  instruments: string[];
-  news_id: string | null;
-  research: ResearchBody | null;
-  image: string | null;
-  link: string | null;
-  votes: number;
-  saves: number;
-  created_at: Date;
-}
-interface CommentRow {
-  id: string;
-  post_id: string;
-  parent_id: string | null;
-  author: string;
-  is_seed: boolean;
-  body: string;
-  votes: number;
-  created_at: Date;
-}
-
-export const toPost = (r: PostRow): Post => ({
-  id: r.id,
-  author: r.author,
-  community: r.community,
-  flair: r.flair,
-  title: r.title,
-  body: r.body,
-  tags: r.tags,
-  companies: r.companies,
-  instruments: r.instruments,
-  votes: r.votes,
-  saves: r.saves,
-  createdAt: r.created_at.getTime(),
-  ...(r.news_id ? { newsId: r.news_id } : {}),
-  ...(r.research ? { research: r.research } : {}),
-  ...(r.image ? { image: r.image } : {}),
-  ...(r.link ? { link: r.link } : {}),
-  ...(r.is_seed ? {} : { local: true }),
-});
-
-export const toComment = (r: CommentRow): Comment => ({
-  id: r.id,
-  postId: r.post_id,
-  parentId: r.parent_id,
-  author: r.author,
-  body: r.body,
-  votes: r.votes,
-  createdAt: r.created_at.getTime(),
-  ...(r.is_seed ? {} : { local: true }),
-});
-
-export async function bootstrap(me: Me): Promise<Bootstrap> {
-  const [posts, comments, pv, cv, bm, jm, fc, fu, dr, nr, hd, wl] = await Promise.all([
-    query<PostRow>(
-      `select p.id, u.username as author, u.is_seed, p.community, p.flair, p.title, p.body,
-              p.tags, p.companies, p.instruments, p.news_id, p.research, p.image, p.link,
-              p.created_at,
-              (p.base_votes + coalesce((select sum(value) from post_votes v
-                 where v.post_id = p.id and v.user_id <> $1), 0))::int as votes,
-              (p.base_saves + (select count(*) from bookmarks b
-                 where b.post_id = p.id and b.user_id <> $1))::int as saves
-         from posts p join users u on u.id = p.author_id
-        where p.id not in (select post_id from hidden_posts where user_id = $1)
-        order by p.created_at desc`,
-      [me.id],
-    ),
-    query<CommentRow>(
-      `select c.id, c.post_id, c.parent_id, u.username as author, u.is_seed, c.body, c.created_at,
-              (c.base_votes + coalesce((select sum(value) from comment_votes v
-                 where v.comment_id = c.id and v.user_id <> $1), 0))::int as votes
-         from comments c join users u on u.id = c.author_id
-        order by c.created_at`,
-      [me.id],
-    ),
-    query<{ post_id: string; value: 1 | -1 }>(
-      "select post_id, value from post_votes where user_id = $1",
-      [me.id],
-    ),
-    query<{ comment_id: string; value: 1 | -1 }>(
-      "select comment_id, value from comment_votes where user_id = $1",
-      [me.id],
-    ),
-    query<{ post_id: string }>("select post_id from bookmarks where user_id = $1", [me.id]),
-    query<{ community: string }>("select community from community_members where user_id = $1", [
-      me.id,
-    ]),
-    query<{ symbol: string }>("select symbol from company_follows where user_id = $1", [me.id]),
-    query<{ username: string }>(
-      `select u.username from user_follows f join users u on u.id = f.followed_id
-        where f.follower_id = $1`,
-      [me.id],
-    ),
-    query<{ id: string; saved_at: Date; data: Omit<Draft, "id" | "savedAt"> }>(
-      "select id, saved_at, data from drafts where user_id = $1 order by saved_at desc",
-      [me.id],
-    ),
-    query<{ notification_id: string }>(
-      "select notification_id from notification_reads where user_id = $1",
-      [me.id],
-    ),
-    query<{ post_id: string }>("select post_id from hidden_posts where user_id = $1", [me.id]),
-    query<{ plan: string }>("select plan from waitlist where user_id = $1", [me.id]),
-  ]);
-
-  const mine: MyState = {
-    postVotes: Object.fromEntries(pv.rows.map((r) => [r.post_id, r.value])),
-    commentVotes: Object.fromEntries(cv.rows.map((r) => [r.comment_id, r.value])),
-    bookmarks: bm.rows.map((r) => r.post_id),
-    joined: jm.rows.map((r) => r.community),
-    followedCompanies: fc.rows.map((r) => r.symbol),
-    followedUsers: fu.rows.map((r) => r.username),
-    drafts: dr.rows.map((r) => ({ ...r.data, id: r.id, savedAt: r.saved_at.getTime() })),
-    readNotifications: nr.rows.map((r) => r.notification_id),
-    hidden: hd.rows.map((r) => r.post_id),
-    waitlist: wl.rows.map((r) => r.plan),
-  };
-
-  return { me, mine, posts: posts.rows.map(toPost), comments: comments.rows.map(toComment) };
-}
+const clip = (s: string, n = 60) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 // ── votes, saves, follows, joins ─────────────────────────────────────────────────────────
 export async function castVote(me: Me, data: Input<typeof V.parseVote>) {
@@ -169,11 +36,36 @@ export async function castVote(me: Me, data: Input<typeof V.parseVote>) {
        on conflict (user_id, ${col}) do update set value = excluded.value`,
       [me.id, data.id, data.dir],
     );
+    if (data.dir === 1) await notifyUpvote(me, data.kind, data.id);
   } catch (e) {
     if ((e as { code?: string }).code === "23503")
       throw new ActionError("That no longer exists.", 404);
     throw e;
   }
+}
+
+async function notifyUpvote(me: Me, kind: "post" | "comment", id: string) {
+  const r =
+    kind === "post"
+      ? await query<{ author_id: string; post_id: string; label: string }>(
+          "select author_id, id as post_id, title as label from posts where id = $1",
+          [id],
+        )
+      : await query<{ author_id: string; post_id: string; label: string }>(
+          "select author_id, post_id, body as label from comments where id = $1",
+          [id],
+        );
+  const row = r.rows[0];
+  if (!row) return;
+  await notify({
+    userId: row.author_id,
+    actorId: me.id,
+    kind: "upvote",
+    text: `${me.username} upvoted your ${kind}: “${clip(row.label)}”`,
+    toKind: "discussion",
+    toId: row.post_id,
+    dedupeKey: `upvote:${kind}:${id}:${me.id}`,
+  });
 }
 
 const toggleRow = async (
@@ -224,7 +116,22 @@ export async function toggleFollowUser(me: Me, data: Input<typeof V.parseUsernam
   );
   const id = target.rows[0]?.id;
   if (!id || id === me.id) return;
+  const wasFollowing = await query(
+    "select 1 from user_follows where follower_id = $1 and followed_id = $2",
+    [me.id, id],
+  );
   await toggleRow("user_follows", "follower_id", "followed_id", me.id, id);
+  if (wasFollowing.rowCount === 0) {
+    await notify({
+      userId: id,
+      actorId: me.id,
+      kind: "follow",
+      text: `${me.username} started following you`,
+      toKind: "profile",
+      toId: me.username,
+      dedupeKey: `follow:${me.id}`,
+    });
+  }
 }
 
 export async function hidePost(me: Me, data: Input<typeof V.parseId>) {
@@ -265,10 +172,47 @@ export async function createPost(me: Me, data: Input<typeof V.parseCreatePost>) 
       throw new ActionError("That post already exists.", 409);
     throw e;
   }
+  await notifyFollowers(me, data);
+}
+
+/** Tell followers of the tagged companies (and of the author, for research) about a new post. */
+async function notifyFollowers(me: Me, post: Input<typeof V.parseCreatePost>) {
+  const isResearch = !!post.research || post.flair === "Analysis";
+  const names = post.companies.map((s) => companyBySymbol(s)?.name ?? s);
+  const { rows } = await query<{ user_id: string; via: "company" | "author" }>(
+    `select f.user_id, 'company' as via from company_follows f where f.symbol = any($1)
+     union
+     select f.follower_id, 'author' from user_follows f where f.followed_id = $2 and $3`,
+    [post.companies, me.id, isResearch],
+  );
+  const seen = new Set<string>();
+  for (const r of rows) {
+    if (seen.has(r.user_id)) continue;
+    seen.add(r.user_id);
+    await notify({
+      userId: r.user_id,
+      actorId: me.id,
+      kind: r.via === "company" ? "company" : "research",
+      text:
+        r.via === "company"
+          ? `New discussion on ${names.join(", ")}: “${clip(post.title)}”`
+          : `${me.username} published research: “${clip(post.title)}”`,
+      toKind: "discussion",
+      toId: post.id,
+      dedupeKey: `post:${post.id}`,
+    });
+  }
 }
 
 export async function createComment(me: Me, data: Input<typeof V.parseCreateComment>) {
   gate(me, "comment");
+  const post = await query<{ locked: boolean; removed_at: Date | null }>(
+    "select locked, removed_at from posts where id = $1",
+    [data.postId],
+  );
+  const target = post.rows[0];
+  if (!target || target.removed_at) throw new ActionError("That post no longer exists.", 404);
+  if (target.locked && !me.isModerator) throw new ActionError("This discussion is locked.", 403);
   try {
     await query(
       `insert into comments (id, post_id, parent_id, author_id, body, base_votes)
@@ -280,6 +224,44 @@ export async function createComment(me: Me, data: Input<typeof V.parseCreateComm
     if (code === "23503") throw new ActionError("That post or comment no longer exists.", 404);
     if (code === "23505") throw new ActionError("That comment already exists.", 409);
     throw e;
+  }
+  await notifyComment(me, data);
+}
+
+async function notifyComment(me: Me, c: Input<typeof V.parseCreateComment>) {
+  const post = await query<{ author_id: string; title: string }>(
+    "select author_id, title from posts where id = $1",
+    [c.postId],
+  );
+  const parent = c.parentId
+    ? await query<{ author_id: string }>("select author_id from comments where id = $1", [
+        c.parentId,
+      ])
+    : null;
+  const title = post.rows[0]?.title ?? "";
+  const parentAuthor = parent?.rows[0]?.author_id;
+  if (parentAuthor) {
+    await notify({
+      userId: parentAuthor,
+      actorId: me.id,
+      kind: "reply",
+      text: `${me.username} replied to your comment in “${clip(title)}”`,
+      toKind: "discussion",
+      toId: c.postId,
+      dedupeKey: `reply:${c.id}`,
+    });
+  }
+  const postAuthor = post.rows[0]?.author_id;
+  if (postAuthor && postAuthor !== parentAuthor) {
+    await notify({
+      userId: postAuthor,
+      actorId: me.id,
+      kind: "comment",
+      text: `${me.username} commented on “${clip(title)}”`,
+      toKind: "discussion",
+      toId: c.postId,
+      dedupeKey: `comment:${c.id}`,
+    });
   }
 }
 
@@ -308,11 +290,21 @@ export async function readNotifications(me: Me, data: Input<typeof V.parseIds>) 
 
 export async function fileReport(me: Me, data: Input<typeof V.parseReport>) {
   gate(me, "report");
-  await query("insert into reports (user_id, target_id, reason) values ($1, $2, $3)", [
-    me.id,
-    data.targetId,
-    data.reason,
-  ]);
+  const found = await query<{ kind: "post" | "comment" }>(
+    `select 'post' as kind from posts where id = $1
+     union all select 'comment' from comments where id = $1 limit 1`,
+    [data.targetId],
+  );
+  const kind = found.rows[0]?.kind;
+  if (!kind) throw new ActionError("That content no longer exists.", 404);
+  // One open report per person per item.
+  await query(
+    `insert into reports (user_id, target_id, target_kind, reason)
+     select $1, $2, $3, $4
+      where not exists (select 1 from reports
+                         where user_id = $1 and target_id = $2 and status = 'open')`,
+    [me.id, data.targetId, kind, data.reason],
+  );
 }
 
 export async function joinPlanWaitlist(me: Me, data: Input<typeof V.parseWaitlist>) {

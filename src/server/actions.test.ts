@@ -69,7 +69,7 @@ describe.skipIf(!hasDb)("actions (database)", () => {
     const me = await makeUser({ guest: true });
     const b = await A.bootstrap(me);
     expect(b.posts.length).toBeGreaterThanOrEqual(24);
-    expect(b.comments.length).toBeGreaterThanOrEqual(60);
+    expect(Object.values(b.commentCounts).reduce((a, n) => a + n, 0)).toBeGreaterThanOrEqual(20);
     expect(b.mine.bookmarks).toEqual([]);
     expect(b.mine.postVotes).toEqual({});
     expect(b.me.username).toBe(me.username);
@@ -148,7 +148,7 @@ describe.skipIf(!hasDb)("actions (database)", () => {
       a,
       V.parseCreateComment({ id: uniq("c"), postId: post.id, parentId: top.id, body: "A reply" }),
     );
-    const thread = (await A.bootstrap(a)).comments.filter((c) => c.postId === post.id);
+    const thread = await A.getComments(a, V.parsePostId({ postId: post.id }));
     expect(thread).toHaveLength(2);
     expect(thread.find((c) => c.parentId === top.id)).toBeTruthy();
 
