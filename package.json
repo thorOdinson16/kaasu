@@ -13,9 +13,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "node e2e/demo-flow.mjs",
-    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
-    "db:seed": "node --env-file=.env.local --import tsx scripts/seed.ts",
-    "db:reset": "node --env-file=.env.local scripts/migrate.mjs --reset && node --env-file=.env.local --import tsx scripts/seed.ts"
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed.ts",
+    "db:reset": "node --env-file-if-exists=.env.local scripts/migrate.mjs --reset && node --env-file-if-exists=.env.local --import tsx scripts/seed.ts",
+    "typecheck": "tsc --noEmit"
   },
   "overrides": {
     "rolldown": "1.2.1"

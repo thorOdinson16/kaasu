@@ -270,29 +270,34 @@ await step("unknown route shows the 404 page", async () => {
   expect(/404|not found/i.test(await page.locator("body").innerText()), "no 404 content");
 });
 
-console.log("Live data (needs internet)");
-await step("ticker shows delayed Yahoo quotes", async () => {
-  await go("/");
-  await page.getByText("Delayed · Yahoo").first().waitFor({ timeout: 20000 });
-});
-await step("company overview shows live fundamentals", async () => {
-  await go("/stock/TCS?tab=overview");
-  await page.getByText(/Fundamentals from Yahoo Finance/).waitFor({ timeout: 25000 });
-});
-await step("company chart loads real candles", async () => {
-  await go("/stock/TCS?tab=chart");
-  await page.getByText(/Delayed historical prices from Yahoo Finance/).waitFor({ timeout: 25000 });
-});
-await step("news page lists live headlines with external links", async () => {
-  await go("/news");
-  await page.locator("a[target=_blank][href^='https://']").first().waitFor({ timeout: 25000 });
-});
-await step("discussing a headline opens a linked post", async () => {
-  await page.getByRole("button", { name: "Discuss", exact: true }).first().click();
-  const title = await page.getByLabel("Post title").inputValue();
-  expect(title.startsWith("Discussion:"), `title: "${title}"`);
-  await page.keyboard.press("Escape");
-});
+const LIVE = process.env.E2E_LIVE !== "0"; // set E2E_LIVE=0 to skip checks that need Yahoo Finance
+if (LIVE) {
+  console.log("Live data (needs internet)");
+  await step("ticker shows delayed Yahoo quotes", async () => {
+    await go("/");
+    await page.getByText("Delayed · Yahoo").first().waitFor({ timeout: 20000 });
+  });
+  await step("company overview shows live fundamentals", async () => {
+    await go("/stock/TCS?tab=overview");
+    await page.getByText(/Fundamentals from Yahoo Finance/).waitFor({ timeout: 25000 });
+  });
+  await step("company chart loads real candles", async () => {
+    await go("/stock/TCS?tab=chart");
+    await page
+      .getByText(/Delayed historical prices from Yahoo Finance/)
+      .waitFor({ timeout: 25000 });
+  });
+  await step("news page lists live headlines with external links", async () => {
+    await go("/news");
+    await page.locator("a[target=_blank][href^='https://']").first().waitFor({ timeout: 25000 });
+  });
+  await step("discussing a headline opens a linked post", async () => {
+    await page.getByRole("button", { name: "Discuss", exact: true }).first().click();
+    const title = await page.getByLabel("Post title").inputValue();
+    expect(title.startsWith("Discussion:"), `title: "${title}"`);
+    await page.keyboard.press("Escape");
+  });
+}
 
 console.log("Mobile layout");
 await page.setViewportSize({ width: 390, height: 844 });
