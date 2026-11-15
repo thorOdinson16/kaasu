@@ -12,24 +12,73 @@ export function Footer() {
             <span className="font-display text-lg font-bold tracking-[0.14em]">KAASU</span>
           </div>
           <p className="mt-3 font-display text-sm font-semibold">The Heart of Markets.</p>
-          <p className="mt-1 text-sm text-muted-foreground">Every market. Every perspective. One community.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Every market. Every perspective. One community.
+          </p>
           <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted-foreground">
-            Prototype. All prices, posts, users, news and counts are illustrative demo content stored on this device. Nothing on
-            Kaasu is investment advice; community opinions are not verified and popular views are not necessarily correct.
+            Prototype. Posts, users, news and counts are illustrative demo content, and market
+            prices are delayed Yahoo Finance quotes (unofficial) where shown stored on this device.
+            Nothing on Kaasu is investment advice; community opinions are not verified and popular
+            views are not necessarily correct.
           </p>
         </div>
-        <FooterCol title="Explore" links={[["Home", "/"], ["Discover", "/discover"], ["Communities", "/communities"], ["Markets", "/markets"], ["News", "/news"], ["Research", "/research"]]} />
-        <FooterCol title="Product" links={[["Both Sides of the Market", "/both-sides"], ["Pricing", "/pricing"], ["About & pitch", "/about"]]} />
-        <FooterCol title="Trust" links={[["Community guidelines", "/guidelines"], ["Disclosures & risk", "/guidelines"]]} />
+        <FooterCol
+          title="Explore"
+          links={[
+            ["Home", "/"],
+            ["Discover", "/discover"],
+            ["Communities", "/communities"],
+            ["Markets", "/markets"],
+            ["News", "/news"],
+            ["Research", "/research"],
+          ]}
+        />
+        <FooterCol
+          title="Product"
+          links={[
+            ["Both Sides of the Market", "/both-sides"],
+            ["Pricing", "/pricing"],
+            ["About & pitch", "/about"],
+          ]}
+        />
+        <FooterCol
+          title="Trust"
+          links={[
+            ["Community guidelines", "/guidelines"],
+            ["Disclosures & risk", "/guidelines"],
+          ]}
+        />
       </div>
     </footer>
   );
 }
 
-function FooterCol({ title, links }: { title: string; links: [string, "/" | "/discover" | "/communities" | "/markets" | "/news" | "/research" | "/both-sides" | "/pricing" | "/about" | "/guidelines"][] }) {
+function FooterCol({
+  title,
+  links,
+}: {
+  title: string;
+  links: [
+    string,
+    (
+      | "/"
+      | "/discover"
+      | "/communities"
+      | "/markets"
+      | "/news"
+      | "/research"
+      | "/both-sides"
+      | "/pricing"
+      | "/about"
+      | "/guidelines"
+    ),
+  ][];
+}) {
   return (
     <div>
-      <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</div>
+      <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {title}
+      </div>
       <ul className="space-y-2 text-sm">
         {links.map(([label, to]) => (
           <li key={label}>

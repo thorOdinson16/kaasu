@@ -1,0 +1,58 @@
+import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
+
+import { instruments } from "@/data/instruments";
+import { companies } from "@/data/companies";
+import type { Company, Instrument } from "@/lib/types";
+
+import { companyKey, instrumentKey } from "./quote-map";
+import { getQuotes } from "./quotes.functions";
+
+export type LiveCompany = Company & { live: boolean; spark?: number[] | undefined };
+export type LiveInstrument = Instrument & { live: boolean; spark?: number[] | undefined };
+
+/**
+ * Overlays delayed Yahoo Finance quotes on the illustrative demo data. Anything without a live
+ * quote (not mapped, or the feed is down) falls back to its demo price and reports `live: false`
+ * so the UI can label it honestly.
+ */
+export function useQuotes() {
+  const { data } = useQuery({
+    queryKey: ["quotes"],
+    queryFn: () => getQuotes(),
+    refetchInterval: 60_000,
+    staleTime: 30_000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+  });
+
+  return useMemo(() => {
+    const company = (c: Company): LiveCompany => {
+      const q = data?.[companyKey(c.symbol)];
+      if (!q) return { ...c, live: false };
+      return {
+        ...c,
+        price: q.price,
+        changePct: q.changePct,
+        high52: q.high52 ?? c.high52,
+        low52: q.low52 ?? c.low52,
+        live: true,
+        spark: q.spark,
+      };
+    };
+    const instrument = (i: Instrument): LiveInstrument => {
+      const q = data?.[instrumentKey(i.id)];
+      if (!q) return { ...i, live: false };
+      return { ...i, price: q.price, changePct: q.changePct, live: true, spark: q.spark };
+    };
+    const asOf = Math.max(0, ...Object.values(data ?? {}).map((q) => q.asOf));
+    return {
+      company,
+      instrument,
+      companies: companies.map(company),
+      instruments: instruments.map(instrument),
+      anyLive: !!data && Object.keys(data).length > 0,
+      asOf,
+    };
+  }, [data]);
+}

@@ -7,14 +7,17 @@ export function Sparkline({
   id,
   price,
   changePct,
+  data: real,
   className,
 }: {
   id: string;
   price: number;
   changePct: number;
+  data?: number[] | undefined;
   className?: string;
 }) {
-  const data = sparkline(id, price, changePct);
+  const data =
+    real && real.length >= 2 ? real.map((v) => ({ v })) : sparkline(id, price, changePct);
   return (
     <div className={cn("h-8 w-20", className)} aria-hidden="true">
       <ResponsiveContainer width="100%" height="100%">

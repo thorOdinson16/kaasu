@@ -45,10 +45,10 @@ export function generateSeries(key: string, lastPrice: number, tf: Timeframe): C
   const closes: number[] = [lastPrice];
   for (let i = 1; i < points; i++) {
     const shock = (rnd() - 0.5) * 2 * vol + drift;
-    closes.unshift(Math.max(closes[0] / (1 + shock), lastPrice * 0.05));
+    closes.unshift(Math.max((closes[0] ?? lastPrice) / (1 + shock), lastPrice * 0.05));
   }
   return closes.map((close, i) => {
-    const open = i === 0 ? close * (1 - (rnd() - 0.5) * vol) : closes[i - 1];
+    const open = i === 0 ? close * (1 - (rnd() - 0.5) * vol) : (closes[i - 1] ?? close);
     const wiggle = Math.abs(close - open) + close * vol * 0.6 * rnd();
     const high = Math.max(open, close) + wiggle * rnd();
     const low = Math.min(open, close) - wiggle * rnd();
@@ -69,7 +69,7 @@ function round(n: number) {
   return n >= 100 ? Math.round(n * 100) / 100 : Math.round(n * 10000) / 10000;
 }
 
-function labelFor(t: number, tf: Timeframe) {
+export function labelFor(t: number, tf: Timeframe) {
   const d = new Date(t);
   const opts: Intl.DateTimeFormatOptions =
     tf === "1D"
