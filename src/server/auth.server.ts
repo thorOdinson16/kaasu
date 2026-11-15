@@ -1,0 +1,88 @@
+import { createHash, randomBytes } from "node:crypto";
+
+import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server";
+
+import { DEFAULT_JOINED } from "@/data/communities";
+import type { Me } from "@/lib/api-types";
+
+import { query } from "./db.server";
+
+/*
+ * Local demo sessions. Every visitor gets an anonymous guest user (like Supabase anonymous
+ * sign-ins); picking a name upgrades that guest. There are NO passwords: this is for local
+ * development only and is replaced by Supabase Auth.
+ */
+
+const COOKIE = "kaasu_session";
+const MAX_AGE = 60 * 60 * 24 * 365;
+
+const hash = (token: string) => createHash("sha256").update(token).digest("hex");
+
+interface Row {
+  id: string;
+  username: string;
+  display_name: string;
+  is_guest: boolean;
+}
+const toMe = (r: Row): Me => ({
+  id: r.id,
+  username: r.username,
+  displayName: r.display_name,
+  isGuest: r.is_guest,
+});
+
+export async function currentUser(): Promise<Me | null> {
+  const token = getCookie(COOKIE);
+  if (!token) return null;
+  const { rows } = await query<Row>(
+    `select u.id, u.username, u.display_name, u.is_guest
+       from sessions s join users u on u.id = s.user_id
+      where s.token_hash = $1 and s.expires_at > now()`,
+    [hash(token)],
+  );
+  return rows[0] ? toMe(rows[0]) : null;
+}
+
+export async function startSession(userId: string) {
+  const token = randomBytes(32).toString("hex");
+  await query(
+    `insert into sessions (token_hash, user_id, expires_at)
+     values ($1, $2, now() + interval '365 days')`,
+    [hash(token), userId],
+  );
+  setCookie(COOKIE, token, { httpOnly: true, sameSite: "lax", path: "/", maxAge: MAX_AGE });
+}
+
+export async function endSession() {
+  const token = getCookie(COOKIE);
+  if (token) await query("delete from sessions where token_hash = $1", [hash(token)]);
+  deleteCookie(COOKIE, { path: "/" });
+}
+
+async function createGuest(): Promise<Me> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const username = `guest-${randomBytes(3).toString("hex")}`;
+    const { rows } = await query<Row>(
+      `insert into users (username, display_name, is_guest) values ($1, 'Demo Guest', true)
+       on conflict (lower(username)) do nothing
+       returning id, username, display_name, is_guest`,
+      [username],
+    );
+    const row = rows[0];
+    if (row) {
+      await query(
+        `insert into community_members (user_id, community)
+         select $1, unnest($2::text[]) on conflict do nothing`,
+        [row.id, DEFAULT_JOINED],
+      );
+      await startSession(row.id);
+      return toMe(row);
+    }
+  }
+  throw new Error("Could not create a guest user");
+}
+
+/** The signed-in user, or a freshly created guest with a new session cookie. */
+export async function requireUser(): Promise<Me> {
+  return (await currentUser()) ?? (await createGuest());
+}
