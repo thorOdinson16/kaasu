@@ -9,6 +9,11 @@
 - [ ] Licensed market-data provider (Yahoo's endpoints are unofficial)
 - [x] Local PostgreSQL backend: sessions, posts, comments, votes, bookmarks, follows, drafts, reports
 - [ ] Migrate to Supabase: Auth, row-level security, hosted Postgres
-- [ ] Real-time updates and notification generation (currently seeded demo notifications)
+- [x] Notifications, periodic refresh, paging and SQL full-text search
+- [x] Moderation: reports, queue, remove/lock/suspend, audit log, rate limits
+- [x] Own-content edit/delete, block and mute, profile editing, avatars, data export and account deletion
+- [x] Server tests against a throwaway database and CI
+- [ ] True real-time push (currently a one-minute refresh)
+- [ ] Email and push notifications
 - [ ] Real news integration with licensed attribution
 - [ ] Deploy target, mobile and accessibility pass

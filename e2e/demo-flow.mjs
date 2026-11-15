@@ -73,10 +73,12 @@ await step("4. full discussion opens", async () => {
   await page.getByRole("heading", { level: 1, name: /biggest growth driver/ }).waitFor();
 });
 await step("5. comments are visible", async () => {
+  await page.locator("#comments ul > li").first().waitFor(); // threads load when opened
   const n = await page.locator("#comments ul > li").count();
   expect(n >= 1, "no comments rendered");
 });
 await step("6. add a comment", async () => {
+  await page.locator("#comments li").first().waitFor();
   const before = await page.locator("#comments li").count();
   await page.getByLabel("Write a comment").fill("Retail and digital look like the swing factors.");
   await page.getByRole("button", { name: "Comment", exact: true }).click();
