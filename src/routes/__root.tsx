@@ -18,6 +18,7 @@ import { Navbar } from "@/components/kaasu/Navbar";
 import { SearchOverlay } from "@/components/kaasu/SearchOverlay";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { getBootstrap } from "@/lib/api.functions";
 import { KaasuProvider } from "@/lib/store";
 
 function NotFoundComponent() {
@@ -78,6 +79,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // The server snapshot (user, posts, comments, votes…). Reloaded only via router.invalidate().
+  loader: () => getBootstrap(),
+  staleTime: Infinity,
   head: () => ({
     // Never add og:image or twitter:image here: every page would inherit it.
     meta: [
@@ -131,10 +135,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const initial = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <KaasuProvider>
+      <KaasuProvider initial={initial}>
         <TooltipProvider delayDuration={300}>
           <div className="sticky top-0 z-40">
             <Navbar />

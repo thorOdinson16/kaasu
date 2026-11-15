@@ -1,76 +1,58 @@
+import { useRouter } from "@tanstack/react-router";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { toast } from "sonner";
 
-import { DEFAULT_JOINED } from "@/data/communities";
-import { seedComments } from "@/data/comments";
-import { seedPosts } from "@/data/posts";
+import {
+  castVote,
+  createComment,
+  createPost,
+  fileReport,
+  hidePost as hidePostFn,
+  joinPlanWaitlist,
+  readNotifications,
+  removeDraft,
+  resetMyData,
+  signInAs,
+  signOutDemo,
+  toggleBookmark as toggleBookmarkFn,
+  toggleFollowCompany as toggleFollowCompanyFn,
+  toggleFollowUser as toggleFollowUserFn,
+  toggleJoin as toggleJoinFn,
+  upsertDraft,
+} from "@/lib/api.functions";
+import type { Bootstrap, Draft, Me, MyState } from "@/lib/api-types";
 import type { Comment, Flair, Post, ResearchBody } from "@/lib/types";
 
 /*
- * Prototype state. Everything persists to localStorage on this device only.
- * Each slice maps 1:1 to a future table (votes, bookmarks, follows, posts, comments, drafts)
- * so it can be swapped for a real backend without touching components.
+ * App state. The server (Postgres) is the source of truth: the root route loads a Bootstrap
+ * snapshot, this store applies changes optimistically and sends each one to a server function.
+ * If a write fails we tell the user and reload the snapshot.
  */
+
+export type { Draft };
 
 export interface DemoUser {
   username: string;
   displayName: string;
 }
 
-export interface Draft {
-  id: string;
-  savedAt: number;
-  mode: "quick" | "analysis";
-  title: string;
-  body: string;
-  community: string;
-  flair: Flair;
-  companies: string[];
-}
+type State = MyState & { me: Me; posts: Post[]; comments: Comment[] };
 
-interface PersistedState {
-  user: DemoUser | null;
-  postVotes: Record<string, 1 | -1>;
-  commentVotes: Record<string, 1 | -1>;
-  bookmarks: string[];
-  joined: string[];
-  followedCompanies: string[];
-  followedUsers: string[];
-  userPosts: Post[];
-  userComments: Comment[];
-  drafts: Draft[];
-  readNotifications: string[];
-  reports: { targetId: string; reason: string; at: number }[];
-  waitlist: string[];
-  hidden: string[];
-}
-
-const DEFAULT_STATE: PersistedState = {
-  user: null,
-  postVotes: {},
-  commentVotes: {},
-  bookmarks: [],
-  joined: DEFAULT_JOINED,
-  followedCompanies: [],
-  followedUsers: [],
-  userPosts: [],
-  userComments: [],
-  drafts: [],
-  readNotifications: [],
-  reports: [],
-  waitlist: [],
-  hidden: [],
-};
-
-const STORAGE_KEY = "kaasu-demo-v1";
-export const GUEST: DemoUser = { username: "DemoGuest", displayName: "Demo Guest" };
+const fromBootstrap = (b: Bootstrap): State => ({
+  ...b.mine,
+  me: b.me,
+  posts: b.posts,
+  comments: b.comments,
+});
 
 export interface ComposerPrefill {
   mode?: "quick" | "analysis" | undefined;
@@ -99,11 +81,6 @@ export interface NewPostInput {
   link?: string | undefined;
 }
 
-const seedCommentCounts = seedComments.reduce<Record<string, number>>((acc, c) => {
-  acc[c.postId] = (acc[c.postId] ?? 0) + 1;
-  return acc;
-}, {});
-
 const uid = (p: string) =>
   `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -111,87 +88,95 @@ function toggle(list: string[], v: string) {
   return list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 }
 
-function useKaasuValue() {
-  const [state, setState] = useState<PersistedState>(DEFAULT_STATE);
-  const [hydrated, setHydrated] = useState(false);
+function flip(map: Record<string, 1 | -1>, id: string, dir: 1 | -1) {
+  const next = { ...map };
+  if (next[id] === dir) delete next[id];
+  else next[id] = dir;
+  return next;
+}
+
+function useKaasuValue(initial: Bootstrap) {
+  const router = useRouter();
+  const [state, setState] = useState<State>(() => fromBootstrap(initial));
   const [composer, setComposer] = useState<{ open: boolean; prefill: ComposerPrefill }>({
     open: false,
     prefill: {},
   });
   const [searchOpen, setSearchOpen] = useState(false);
 
+  // A fresh snapshot (after sign-in, reset or an explicit reload) replaces local state.
+  const first = useRef(true);
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) setState({ ...DEFAULT_STATE, ...(JSON.parse(raw) as Partial<PersistedState>) });
-    } catch {
-      /* corrupted demo state — start fresh */
+    if (first.current) {
+      first.current = false;
+      return;
     }
-    setHydrated(true);
-  }, []);
+    setState(fromBootstrap(initial));
+  }, [initial]);
 
-  // Persist only once the stored state has been applied; otherwise the first render's defaults
-  // would overwrite what was saved (and React StrictMode's double effect run would lose it).
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      /* storage full (e.g. large images) — keep in memory */
-    }
-  }, [state, hydrated]);
+  /** Fire a write; on failure say so and reload the server's version of the truth. */
+  const run = useCallback(
+    (write: Promise<unknown>) => {
+      write.catch(() => {
+        toast.error("Couldn't save that change", {
+          description: "Reloaded the latest from the server.",
+        });
+        void router.invalidate();
+      });
+    },
+    [router],
+  );
 
-  const me = state.user ?? GUEST;
+  const me = state.me;
+  const user: DemoUser | null = me.isGuest
+    ? null
+    : { username: me.username, displayName: me.displayName };
 
   const posts = useMemo(
-    () => [...state.userPosts, ...seedPosts].filter((p) => !state.hidden.includes(p.id)),
-    [state.userPosts, state.hidden],
+    () => state.posts.filter((p) => !state.hidden.includes(p.id)),
+    [state.posts, state.hidden],
   );
 
   const score = useCallback((p: Post) => p.votes + (state.postVotes[p.id] ?? 0), [state.postVotes]);
 
-  const commentCount = useCallback(
-    (postId: string) =>
-      (seedCommentCounts[postId] ?? 0) +
-      state.userComments.filter((c) => c.postId === postId).length,
-    [state.userComments],
-  );
+  const commentCounts = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const c of state.comments) m[c.postId] = (m[c.postId] ?? 0) + 1;
+    return m;
+  }, [state.comments]);
+  const commentCount = useCallback((postId: string) => commentCounts[postId] ?? 0, [commentCounts]);
 
   const commentsFor = useCallback(
-    (postId: string) => [
-      ...seedComments.filter((c) => c.postId === postId),
-      ...state.userComments.filter((c) => c.postId === postId),
-    ],
-    [state.userComments],
+    (postId: string) => state.comments.filter((c) => c.postId === postId),
+    [state.comments],
   );
-
-  const allComments = useMemo(() => [...seedComments, ...state.userComments], [state.userComments]);
 
   const actions = useMemo(
     () => ({
-      votePost: (id: string, dir: 1 | -1) =>
-        setState((s) => {
-          const cur = s.postVotes[id];
-          const next = { ...s.postVotes };
-          if (cur === dir) delete next[id];
-          else next[id] = dir;
-          return { ...s, postVotes: next };
-        }),
-      voteComment: (id: string, dir: 1 | -1) =>
-        setState((s) => {
-          const cur = s.commentVotes[id];
-          const next = { ...s.commentVotes };
-          if (cur === dir) delete next[id];
-          else next[id] = dir;
-          return { ...s, commentVotes: next };
-        }),
-      toggleBookmark: (id: string) =>
-        setState((s) => ({ ...s, bookmarks: toggle(s.bookmarks, id) })),
-      toggleJoin: (slug: string) => setState((s) => ({ ...s, joined: toggle(s.joined, slug) })),
-      toggleFollowCompany: (sym: string) =>
-        setState((s) => ({ ...s, followedCompanies: toggle(s.followedCompanies, sym) })),
-      toggleFollowUser: (u: string) =>
-        setState((s) => ({ ...s, followedUsers: toggle(s.followedUsers, u) })),
+      votePost: (id: string, dir: 1 | -1) => {
+        setState((s) => ({ ...s, postVotes: flip(s.postVotes, id, dir) }));
+        run(castVote({ data: { kind: "post", id, dir } }));
+      },
+      voteComment: (id: string, dir: 1 | -1) => {
+        setState((s) => ({ ...s, commentVotes: flip(s.commentVotes, id, dir) }));
+        run(castVote({ data: { kind: "comment", id, dir } }));
+      },
+      toggleBookmark: (id: string) => {
+        setState((s) => ({ ...s, bookmarks: toggle(s.bookmarks, id) }));
+        run(toggleBookmarkFn({ data: { id } }));
+      },
+      toggleJoin: (slug: string) => {
+        setState((s) => ({ ...s, joined: toggle(s.joined, slug) }));
+        run(toggleJoinFn({ data: { slug } }));
+      },
+      toggleFollowCompany: (symbol: string) => {
+        setState((s) => ({ ...s, followedCompanies: toggle(s.followedCompanies, symbol) }));
+        run(toggleFollowCompanyFn({ data: { symbol } }));
+      },
+      toggleFollowUser: (username: string) => {
+        setState((s) => ({ ...s, followedUsers: toggle(s.followedUsers, username) }));
+        run(toggleFollowUserFn({ data: { username } }));
+      },
       addPost: (input: NewPostInput): Post => {
         const post: Post = {
           id: uid("u"),
@@ -202,11 +187,8 @@ function useKaasuValue() {
           local: true,
           ...input,
         };
-        setState((s) => ({
-          ...s,
-          userPosts: [post, ...s.userPosts],
-          postVotes: { ...s.postVotes },
-        }));
+        setState((s) => ({ ...s, posts: [post, ...s.posts] }));
+        run(createPost({ data: { ...input, id: post.id } }));
         return post;
       },
       addComment: (postId: string, parentId: string | null, body: string): Comment => {
@@ -220,58 +202,67 @@ function useKaasuValue() {
           createdAt: Date.now(),
           local: true,
         };
-        setState((s) => ({ ...s, userComments: [...s.userComments, c] }));
+        setState((s) => ({ ...s, comments: [...s.comments, c] }));
+        run(createComment({ data: { id: c.id, postId, parentId, body } }));
         return c;
       },
-      saveDraft: (d: Omit<Draft, "id" | "savedAt"> & { id?: string | undefined }) =>
-        setState((s) => {
-          const id = d.id ?? uid("d");
-          const draft: Draft = { ...d, id, savedAt: Date.now() };
-          return { ...s, drafts: [draft, ...s.drafts.filter((x) => x.id !== id)] };
-        }),
-      deleteDraft: (id: string) =>
-        setState((s) => ({ ...s, drafts: s.drafts.filter((d) => d.id !== id) })),
-      markNotificationsRead: (ids: string[]) =>
+      saveDraft: (d: Omit<Draft, "id" | "savedAt"> & { id?: string | undefined }) => {
+        const id = d.id ?? uid("d");
+        const draft: Draft = { ...d, id, savedAt: Date.now() };
+        setState((s) => ({ ...s, drafts: [draft, ...s.drafts.filter((x) => x.id !== id)] }));
+        run(upsertDraft({ data: draft }));
+      },
+      deleteDraft: (id: string) => {
+        setState((s) => ({ ...s, drafts: s.drafts.filter((d) => d.id !== id) }));
+        run(removeDraft({ data: { id } }));
+      },
+      markNotificationsRead: (ids: string[]) => {
+        if (ids.length === 0) return;
         setState((s) => ({
           ...s,
           readNotifications: Array.from(new Set([...s.readNotifications, ...ids])),
-        })),
-      report: (targetId: string, reason: string) =>
-        setState((s) => ({ ...s, reports: [...s.reports, { targetId, reason, at: Date.now() }] })),
-      hidePost: (id: string) => setState((s) => ({ ...s, hidden: [...s.hidden, id] })),
-      joinWaitlist: (plan: string) =>
-        setState((s) => ({ ...s, waitlist: Array.from(new Set([...s.waitlist, plan])) })),
-      signIn: (u: DemoUser) =>
-        setState((s) => ({
-          ...s,
-          user: u,
-          // Re-attribute guest activity to the chosen demo name.
-          userPosts: s.userPosts.map((p) =>
-            p.author === GUEST.username ? { ...p, author: u.username } : p,
-          ),
-          userComments: s.userComments.map((c) =>
-            c.author === GUEST.username ? { ...c, author: u.username } : c,
-          ),
-        })),
-      signOut: () => setState((s) => ({ ...s, user: null })),
-      resetDemo: () => setState(DEFAULT_STATE),
+        }));
+        run(readNotifications({ data: { ids } }));
+      },
+      report: (targetId: string, reason: string) => run(fileReport({ data: { targetId, reason } })),
+      hidePost: (id: string) => {
+        setState((s) => ({ ...s, hidden: [...s.hidden, id] }));
+        run(hidePostFn({ data: { id } }));
+      },
+      joinWaitlist: (plan: string) => {
+        setState((s) => ({ ...s, waitlist: Array.from(new Set([...s.waitlist, plan])) }));
+        run(joinPlanWaitlist({ data: { plan } }));
+      },
+      /** Picks a demo name. Rejects (with the server's message) if the name isn't allowed. */
+      signIn: async (username: string) => {
+        await signInAs({ data: { username } });
+        await router.invalidate();
+      },
+      signOut: async () => {
+        await signOutDemo();
+        await router.invalidate();
+      },
+      resetDemo: async () => {
+        await resetMyData();
+        await router.invalidate();
+      },
       openComposer: (prefill: ComposerPrefill = {}) => setComposer({ open: true, prefill }),
       closeComposer: () => setComposer((c) => ({ ...c, open: false })),
       setSearchOpen,
     }),
-    [me.username],
+    [me.username, run, router],
   );
 
   return {
-    state,
-    hydrated,
-    me,
-    isSignedIn: !!state.user,
+    state: { ...state, user },
+    hydrated: true,
+    me: { username: me.username, displayName: me.displayName },
+    isSignedIn: !me.isGuest,
     posts,
     score,
     commentCount,
     commentsFor,
-    allComments,
+    allComments: state.comments,
     composer,
     searchOpen,
     ...actions,
@@ -281,8 +272,8 @@ function useKaasuValue() {
 export type KaasuStore = ReturnType<typeof useKaasuValue>;
 const Ctx = createContext<KaasuStore | null>(null);
 
-export function KaasuProvider({ children }: { children: ReactNode }) {
-  const value = useKaasuValue();
+export function KaasuProvider({ children, initial }: { children: ReactNode; initial: Bootstrap }) {
+  const value = useKaasuValue(initial);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

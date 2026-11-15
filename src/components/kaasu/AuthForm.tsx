@@ -9,7 +9,7 @@ import { useKaasu } from "@/lib/store";
 
 import { Page } from "./Page";
 
-/** Demo-only sign in: picks a display name stored on this device. There is no real account. */
+/** Demo-only sign in: picks a display name stored in the local database. There is no real account. */
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const { signIn } = useKaasu();
   const navigate = useNavigate();
@@ -21,16 +21,21 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     <Page className="max-w-md">
       <form
         className="panel space-y-4 p-6"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const username = name.trim().replace(/\s+/g, "");
           if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
             setError("Use 3–20 letters, numbers or underscores.");
             return;
           }
-          signIn({ username, displayName: username });
+          try {
+            await signIn(username);
+          } catch (err) {
+            setError(err instanceof Error && err.message ? err.message : "Couldn't sign in.");
+            return;
+          }
           toast.success(`Signed in as ${username}`, {
-            description: "Demo session on this device only — there is no real account.",
+            description: "Demo session stored in the local database — there is no real account.",
           });
           void navigate({ to: "/", search: { tab: undefined } });
         }}
@@ -40,8 +45,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             {signup ? "Create a demo profile" : "Log in to the demo"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Kaasu is a prototype. Pick a username and your activity is saved on this device only. No
-            email or password is collected.
+            Kaasu is a prototype. Pick a username and your activity is saved in the local database.
+            No email or password is collected.
           </p>
         </div>
         <div className="space-y-1.5">
