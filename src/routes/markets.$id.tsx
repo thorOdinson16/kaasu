@@ -6,6 +6,7 @@ import { BothSidesPanel } from "@/components/kaasu/BothSidesPanel";
 import { Change } from "@/components/kaasu/Change";
 import { DiscussionFeed } from "@/components/kaasu/DiscussionFeed";
 import { CommunityIcon } from "@/components/kaasu/Identity";
+import { LiveHeadlines } from "@/components/kaasu/LiveHeadlines";
 import { NotFoundPanel } from "@/components/kaasu/Page";
 import { PriceBadge } from "@/components/kaasu/PriceBadge";
 import { PostComposerBar } from "@/components/kaasu/PostComposerBar";
@@ -100,6 +101,13 @@ function Instrument() {
           quoteKey={i.live ? instrumentKey(i.id) : undefined}
         />
       </section>
+      <div className="mt-4">
+        <LiveHeadlines
+          newsKey={`i:${i.id}`}
+          title={`Latest headlines: ${i.name}`}
+          context={{ instruments: [i.id], community: i.community }}
+        />
+      </div>
       <h2 className="mb-3 mt-6 font-display text-lg font-semibold">Discussions about {i.name}</h2>
       <PostComposerBar
         base={{ instruments: [i.id], community: i.community }}

@@ -31,3 +31,9 @@ export function fmtCompact(n: number): string {
 }
 
 export const trendClass = (n: number) => (n >= 0 ? "text-up" : "text-down");
+
+/** ₹ crore amounts: 1,234 → "₹1,234 Cr", 198,765 → "₹1.99L Cr" (lakh crore). */
+export function fmtCr(n: number): string {
+  if (n >= 1e5) return `₹${(n / 1e5).toFixed(2)}L Cr`;
+  return `₹${Math.round(n).toLocaleString("en-IN")} Cr`;
+}

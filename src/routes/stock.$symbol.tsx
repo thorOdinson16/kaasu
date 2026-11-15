@@ -9,6 +9,7 @@ import { DemoBadge } from "@/components/kaasu/DemoBadge";
 import { PriceBadge } from "@/components/kaasu/PriceBadge";
 import { DiscussionFeed } from "@/components/kaasu/DiscussionFeed";
 import { CompanyLogo } from "@/components/kaasu/Identity";
+import { LiveHeadlines } from "@/components/kaasu/LiveHeadlines";
 import { NewsCard } from "@/components/kaasu/NewsCard";
 import { NotFoundPanel } from "@/components/kaasu/Page";
 import { PostComposerBar } from "@/components/kaasu/PostComposerBar";
@@ -20,7 +21,8 @@ import { communityBySlug } from "@/data/communities";
 import { companyBySymbol } from "@/data/companies";
 import { news } from "@/data/news";
 import { isResearch, sortPosts } from "@/lib/feed";
-import { fmtPrice } from "@/lib/format";
+import { fmtCr, fmtPrice } from "@/lib/format";
+import { useFundamentals } from "@/lib/fundamentals";
 import { companyKey } from "@/lib/quote-map";
 import { useQuotes } from "@/lib/quotes";
 import { useKaasu } from "@/lib/store";
@@ -64,6 +66,8 @@ function Company() {
   const c = base && company(base);
   const { posts, score, commentCount, state, toggleFollowCompany } = useKaasu();
   const [filter, setFilter] = useState<Filter>("Popular");
+  const f = useFundamentals(base?.symbol ?? "");
+  const [moreAbout, setMoreAbout] = useState(false);
   if (!c) return <NotFoundPanel what="Company" />;
 
   const tab = TABS.find(([k]) => k === tabParam)?.[0] ?? "discussions";
@@ -99,16 +103,19 @@ function Company() {
   const bs = bothSidesFor(c.symbol);
   const community = communityBySlug(c.community);
   const companyNews = news.filter((n) => n.companies.includes(c.symbol));
-  const maxRev = Math.max(...c.quarterly.map((q) => q.revenue));
+  const quarterly = f && f.quarterly.length > 0 ? f.quarterly : c.quarterly;
+  const maxRev = Math.max(1, ...quarterly.map((q) => q.revenue));
+  const marketCap = f?.marketCapCr != null ? fmtCr(f.marketCapCr) : c.marketCap;
+  const description = f?.description ?? c.description;
 
   const metrics: [string, string][] = [
-    ["Market cap", c.marketCap],
-    ["P/E", c.pe.toFixed(1)],
-    ["P/B", c.pb.toFixed(1)],
-    ["EPS", `₹${fmtPrice(c.eps)}`],
-    ["Revenue", c.revenue],
-    ["Net profit", c.netProfit],
-    ["Dividend yield", `${c.divYield.toFixed(2)}%`],
+    ["Market cap", marketCap],
+    ["P/E", (f?.pe ?? c.pe).toFixed(1)],
+    ["P/B", (f?.pb ?? c.pb).toFixed(1)],
+    ["EPS", `₹${fmtPrice(f?.eps ?? c.eps)}`],
+    ["Revenue (TTM)", f?.revenueCr != null ? fmtCr(f.revenueCr) : c.revenue],
+    ["Net profit (TTM)", f?.netProfitCr != null ? fmtCr(f.netProfitCr) : c.netProfit],
+    ["Dividend yield", `${(f?.divYield ?? c.divYield).toFixed(2)}%`],
     ["52-week high", `₹${fmtPrice(c.high52)}`],
     ["52-week low", `₹${fmtPrice(c.low52)}`],
   ];
@@ -147,8 +154,8 @@ function Company() {
             <Change pct={c.changePct} icon />
           </div>
           <div className="text-xs text-muted-foreground">
-            Market cap <span className="num text-foreground">{c.marketCap}</span>{" "}
-            <span className="text-[10px]">(demo)</span>
+            Market cap <span className="num text-foreground">{marketCap}</span>{" "}
+            {!f && <span className="text-[10px]">(demo)</span>}
           </div>
           <PriceBadge live={c.live} />
         </div>
@@ -214,7 +221,21 @@ function Company() {
 
         {tab === "overview" && (
           <section className="panel space-y-4 p-4">
-            <p className="text-sm leading-relaxed">{c.description}</p>
+            <div>
+              <p className={cn("text-sm leading-relaxed", !moreAbout && "line-clamp-5")}>
+                {description}
+              </p>
+              {description.length > 420 && (
+                <Button
+                  size="xs"
+                  variant="link"
+                  className="mt-1 px-0"
+                  onClick={() => setMoreAbout((v) => !v)}
+                >
+                  {moreAbout ? "Show less" : "Read more"}
+                </Button>
+              )}
+            </div>
             <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {metrics.map(([k, v]) => (
                 <div key={k} className="rounded-md bg-elevated px-3 py-2">
@@ -224,7 +245,9 @@ function Company() {
               ))}
             </dl>
             <p className="text-[11px] text-muted-foreground">
-              All figures are illustrative demo data, not reported financials.
+              {f
+                ? "Fundamentals from Yahoo Finance (unofficial source), trailing twelve months. Not advice."
+                : "Fundamentals unavailable right now — figures shown are illustrative demo data, not reported financials."}
             </p>
             {community && (
               <Link
@@ -252,10 +275,14 @@ function Company() {
           <section className="panel p-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-display font-semibold">Quarterly revenue and profit (₹ cr)</h2>
-              <DemoBadge label="Illustrative" />
+              {f && f.quarterly.length > 0 ? (
+                <PriceBadge live />
+              ) : (
+                <DemoBadge label="Illustrative" />
+              )}
             </div>
             <div className="space-y-3">
-              {c.quarterly.map((q) => (
+              {quarterly.map((q) => (
                 <div key={q.quarter} className="text-sm">
                   <div className="mb-1 flex justify-between">
                     <span className="font-medium">{q.quarter}</span>
@@ -292,6 +319,15 @@ function Company() {
 
         {tab === "news" && (
           <div className="space-y-3">
+            <LiveHeadlines
+              newsKey={`c:${c.symbol}`}
+              title={`Latest headlines: ${c.name}`}
+              context={{ companies: [c.symbol], community: c.community }}
+              empty={`No recent headlines found for ${c.name}.`}
+            />
+            <h2 className="pt-2 font-display text-sm font-semibold text-muted-foreground">
+              Illustrative explainers
+            </h2>
             {companyNews.length === 0 ? (
               <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
                 No illustrative stories tagged {c.name} yet.

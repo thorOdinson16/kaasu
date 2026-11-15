@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { AppLayout } from "@/components/kaasu/AppLayout";
+import { LiveHeadlines } from "@/components/kaasu/LiveHeadlines";
 import { NewsCard } from "@/components/kaasu/NewsCard";
 import { TrendingDiscussionsWidget, TrendingStocksWidget } from "@/components/kaasu/Widgets";
 import { news } from "@/data/news";
@@ -45,8 +46,8 @@ function NewsPage() {
     >
       <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[28px]">News</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Every story connects to the conversation. All stories are illustrative explainers written
-        for this prototype, not journalism.
+        Live headlines link out to their publishers. The explainers below are illustrative stories
+        written for this prototype, not journalism.
       </p>
       <div className="my-4 flex gap-1 overflow-x-auto scrollbar-none" role="tablist">
         {[undefined, ...CATEGORIES].map((c) => (
@@ -67,6 +68,8 @@ function NewsPage() {
           </Link>
         ))}
       </div>
+      <LiveHeadlines newsKey="market" title="Live market headlines" />
+      <h2 className="mb-3 mt-6 font-display text-lg font-semibold">Illustrative explainers</h2>
       <div className="space-y-3">
         {list.length === 0 ? (
           <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">

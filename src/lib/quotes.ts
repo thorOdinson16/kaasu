@@ -17,7 +17,7 @@ export type LiveInstrument = Instrument & { live: boolean; spark?: number[] | un
  * so the UI can label it honestly.
  */
 export function useQuotes() {
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["quotes"],
     queryFn: () => getQuotes(),
     refetchInterval: 60_000,
@@ -52,7 +52,13 @@ export function useQuotes() {
       companies: companies.map(company),
       instruments: instruments.map(instrument),
       anyLive: !!data && Object.keys(data).length > 0,
+      /** loading: first fetch in flight · live: quotes received · offline: feed unavailable */
+      status: (isLoading
+        ? "loading"
+        : data && Object.keys(data).length > 0
+          ? "live"
+          : "offline") as "loading" | "live" | "offline",
       asOf,
     };
-  }, [data]);
+  }, [data, isLoading]);
 }

@@ -7,7 +7,7 @@ import { useQuotes } from "@/lib/quotes";
 import { Change } from "./Change";
 
 export function MarketTicker() {
-  const { instrument, anyLive } = useQuotes();
+  const { instrument, status } = useQuotes();
   const items = TICKER_IDS.map((id) => instrumentById(id))
     .filter((i) => !!i)
     .map(instrument);
@@ -32,7 +32,11 @@ export function MarketTicker() {
     <div className="flex h-8 items-stretch overflow-hidden border-b bg-surface">
       <div className="z-10 flex shrink-0 items-center gap-1.5 border-r bg-surface px-3">
         <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-warning">
-          {anyLive ? "Delayed · Yahoo" : "Demo data"}
+          {status === "live"
+            ? "Delayed · Yahoo"
+            : status === "loading"
+              ? "Loading prices…"
+              : "Demo data · feed offline"}
         </span>
       </div>
       <div className="group relative flex-1 overflow-hidden">
