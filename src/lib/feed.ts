@@ -1,7 +1,14 @@
 import type { Post } from "@/lib/types";
 import { SEED_NOW } from "@/lib/time";
 
-export const FEED_TABS = ["For You", "Popular", "Latest", "Following", "Research", "Unanswered"] as const;
+export const FEED_TABS = [
+  "For You",
+  "Popular",
+  "Latest",
+  "Following",
+  "Research",
+  "Unanswered",
+] as const;
 export type FeedTab = (typeof FEED_TABS)[number];
 
 export const tabSlug = (t: FeedTab) => t.toLowerCase().replace(" ", "-");
@@ -57,15 +64,18 @@ export function filterFeed(posts: Post[], tab: FeedTab, ctx: FeedContext): Post[
         now,
       );
     case "Research":
-      return pinFresh(list.filter(isResearch).sort((a, b) => hot(b, ctx, now) - hot(a, ctx, now)), now);
+      return pinFresh(
+        list.filter(isResearch).sort((a, b) => hot(b, ctx, now) - hot(a, ctx, now)),
+        now,
+      );
     case "Unanswered":
-      return list.filter((p) => ctx.commentCount(p.id) === 0).sort((a, b) => b.createdAt - a.createdAt);
+      return list
+        .filter((p) => ctx.commentCount(p.id) === 0)
+        .sort((a, b) => b.createdAt - a.createdAt);
     case "For You":
     default: {
       const boost = (p: Post) =>
-        1 +
-        (ctx.joined.includes(p.community) ? 0.6 : 0) +
-        (isFollowing(p, ctx) ? 1 : 0);
+        1 + (ctx.joined.includes(p.community) ? 0.6 : 0) + (isFollowing(p, ctx) ? 1 : 0);
       return pinFresh(
         [...list].sort((a, b) => hot(b, ctx, now) * boost(b) - hot(a, ctx, now) * boost(a)),
         now,
@@ -77,7 +87,14 @@ export function filterFeed(posts: Post[], tab: FeedTab, ctx: FeedContext): Post[
 export type CommunitySort = "Hot" | "Popular" | "Latest";
 export function sortPosts(posts: Post[], sort: CommunitySort, ctx: FeedContext) {
   const now = ctx.now ?? Date.now();
-  if (sort === "Popular") return pinFresh([...posts].sort((a, b) => ctx.score(b) - ctx.score(a)), now);
+  if (sort === "Popular")
+    return pinFresh(
+      [...posts].sort((a, b) => ctx.score(b) - ctx.score(a)),
+      now,
+    );
   if (sort === "Latest") return [...posts].sort((a, b) => b.createdAt - a.createdAt);
-  return pinFresh([...posts].sort((a, b) => hot(b, ctx, now) - hot(a, ctx, now)), now);
+  return pinFresh(
+    [...posts].sort((a, b) => hot(b, ctx, now) - hot(a, ctx, now)),
+    now,
+  );
 }

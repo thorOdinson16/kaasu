@@ -1,14 +1,41 @@
 import { useNavigate } from "@tanstack/react-router";
-import { FileText, ImagePlus, Link2, MessageSquarePlus, Plus, Table2, Trash2, X } from "lucide-react";
+import {
+  FileText,
+  ImagePlus,
+  Link2,
+  MessageSquarePlus,
+  Plus,
+  Table2,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { communities } from "@/data/communities";
 import { companyBySymbol } from "@/data/companies";
@@ -43,10 +70,10 @@ interface FormState {
   sources: string;
   horizon: string;
   metrics: { label: string; value: string }[];
-  image?: string;
+  image?: string | undefined;
   link: string;
-  newsId?: string;
-  draftId?: string;
+  newsId?: string | undefined;
+  draftId?: string | undefined;
 }
 
 const EMPTY: FormState = {
@@ -89,7 +116,10 @@ export function CreatePostDialog() {
       title: draft?.title ?? p.title ?? "",
       body: draft?.body ?? p.body ?? "",
       community: draft?.community ?? p.community ?? "",
-      flair: draft?.flair ?? p.flair ?? (p.mode === "analysis" ? "Analysis" : p.newsId ? "News" : "Discussion"),
+      flair:
+        draft?.flair ??
+        p.flair ??
+        (p.mode === "analysis" ? "Analysis" : p.newsId ? "News" : "Discussion"),
       companies: draft?.companies ?? p.companies ?? [],
       instruments: p.instruments ?? [],
       link: p.link ?? "",
@@ -132,8 +162,10 @@ export function CreatePostDialog() {
     const e: string[] = [];
     if (f.title.trim().length < 8) e.push("Add a title of at least 8 characters.");
     if (!f.community) e.push("Choose a community.");
-    if (isAnalysis && f.thesis.trim().length < 20) e.push("State your thesis or market argument (20+ characters).");
-    if (isAnalysis && f.risks.trim().length < 10) e.push("List risks and opposing views — balanced analysis is required.");
+    if (isAnalysis && f.thesis.trim().length < 20)
+      e.push("State your thesis or market argument (20+ characters).");
+    if (isAnalysis && f.risks.trim().length < 10)
+      e.push("List risks and opposing views — balanced analysis is required.");
     if (!isAnalysis && bodyText.length < 10) e.push("Write a few words for the main text.");
     setErrors(e);
     return e.length === 0;
@@ -158,7 +190,10 @@ export function CreatePostDialog() {
     closeComposer();
     toast.success("Published to your demo feed", {
       description: "Visible on this device only — nothing is posted to a public network.",
-      action: { label: "Open post", onClick: () => navigate({ to: "/discussion/$id", params: { id: post.id } }) },
+      action: {
+        label: "Open post",
+        onClick: () => navigate({ to: "/discussion/$id", params: { id: post.id } }),
+      },
     });
   };
 
@@ -192,7 +227,9 @@ export function CreatePostDialog() {
   };
 
   const community = communities.find((c) => c.slug === f.community);
-  const flairOptions: readonly Flair[] = isAnalysis ? (["Analysis", "Bullish", "Bearish", "Educational"] as const) : FLAIRS;
+  const flairOptions: readonly Flair[] = isAnalysis
+    ? (["Analysis", "Bullish", "Bearish", "Educational"] as const)
+    : FLAIRS;
 
   return (
     <Dialog open={composer.open} onOpenChange={(o) => !o && closeComposer()}>
@@ -247,10 +284,23 @@ export function CreatePostDialog() {
                 key={m}
                 role="tab"
                 aria-selected={f.mode === m}
-                onClick={() => setF((s) => ({ ...s, mode: m, flair: m === "analysis" ? "Analysis" : s.flair === "Analysis" ? "Discussion" : s.flair }))}
+                onClick={() =>
+                  setF((s) => ({
+                    ...s,
+                    mode: m,
+                    flair:
+                      m === "analysis"
+                        ? "Analysis"
+                        : s.flair === "Analysis"
+                          ? "Discussion"
+                          : s.flair,
+                  }))
+                }
                 className={cn(
                   "flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                  f.mode === m ? "bg-elevated text-foreground" : "text-muted-foreground hover:text-foreground",
+                  f.mode === m
+                    ? "bg-elevated text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <Icon className="size-4" /> {label}
@@ -260,7 +310,12 @@ export function CreatePostDialog() {
         </DialogHeader>
 
         <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
-          <div className={cn("min-h-0 space-y-4 overflow-y-auto px-5 py-4", mobilePreview && "hidden lg:block")}>
+          <div
+            className={cn(
+              "min-h-0 space-y-4 overflow-y-auto px-5 py-4",
+              mobilePreview && "hidden lg:block",
+            )}
+          >
             {news && (
               <div className="flex items-start gap-2 rounded-md bg-info/10 p-3 text-sm text-info">
                 <span className="flex-1">Linked story: {news.headline}</span>
@@ -315,7 +370,9 @@ export function CreatePostDialog() {
                     aria-pressed={f.flair === fl}
                     className={cn(
                       "rounded-full border px-2.5 py-1 text-xs transition-colors",
-                      f.flair === fl ? "border-primary bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground",
+                      f.flair === fl
+                        ? "border-primary bg-primary/15 text-primary"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {fl}
@@ -331,29 +388,57 @@ export function CreatePostDialog() {
                 value={f.title}
                 maxLength={180}
                 onChange={(e) => set("title", e.target.value)}
-                placeholder={isAnalysis ? "e.g. Bull case: margin recovery at…" : "What's happening in the markets?"}
+                placeholder={
+                  isAnalysis
+                    ? "e.g. Bull case: margin recovery at…"
+                    : "What's happening in the markets?"
+                }
               />
             </div>
 
             {!isAnalysis ? (
               <div className="space-y-1.5">
                 <Label htmlFor="post-body">Main text</Label>
-                <MarkdownEditor id="post-body" value={f.body} onChange={(v) => set("body", v)} rows={6} placeholder="Share your view, question or observation. Use $TICKER to tag a company." />
+                <MarkdownEditor
+                  id="post-body"
+                  value={f.body}
+                  onChange={(v) => set("body", v)}
+                  rows={6}
+                  placeholder="Share your view, question or observation. Use $TICKER to tag a company."
+                />
               </div>
             ) : (
               <>
                 {(
                   [
-                    ["thesis", "Investment thesis or market argument", "What do you believe, and why?"],
-                    ["evidence", "Supporting evidence", "Data, trends or observations that support it."],
+                    [
+                      "thesis",
+                      "Investment thesis or market argument",
+                      "What do you believe, and why?",
+                    ],
+                    [
+                      "evidence",
+                      "Supporting evidence",
+                      "Data, trends or observations that support it.",
+                    ],
                     ["assumptions", "Key assumptions", "What has to be true for this to work?"],
-                    ["risks", "Risks and opposing views", "Steel-man the other side. What would prove you wrong?"],
+                    [
+                      "risks",
+                      "Risks and opposing views",
+                      "Steel-man the other side. What would prove you wrong?",
+                    ],
                     ["sources", "Sources", "Filings, reports or articles you relied on."],
                   ] as const
                 ).map(([k, label, ph]) => (
                   <div key={k} className="space-y-1.5">
                     <Label htmlFor={`f-${k}`}>{label}</Label>
-                    <Textarea id={`f-${k}`} value={f[k]} onChange={(e) => set(k, e.target.value)} placeholder={ph} rows={k === "thesis" ? 3 : 2} />
+                    <Textarea
+                      id={`f-${k}`}
+                      value={f[k]}
+                      onChange={(e) => set(k, e.target.value)}
+                      placeholder={ph}
+                      rows={k === "thesis" ? 3 : 2}
+                    />
                   </div>
                 ))}
               </>
@@ -370,7 +455,12 @@ export function CreatePostDialog() {
 
             <div className="space-y-1.5">
               <Label htmlFor="extra-tags">Extra tags</Label>
-              <Input id="extra-tags" value={f.extraTags} onChange={(e) => set("extraTags", e.target.value)} placeholder="e.g. Valuation, QuarterlyResults" />
+              <Input
+                id="extra-tags"
+                value={f.extraTags}
+                onChange={(e) => set("extraTags", e.target.value)}
+                placeholder="e.g. Valuation, QuarterlyResults"
+              />
             </div>
 
             <div className="space-y-2">
@@ -379,40 +469,105 @@ export function CreatePostDialog() {
                 <Button type="button" variant="soft" size="sm" asChild>
                   <label className="cursor-pointer">
                     <ImagePlus /> Image or chart
-                    <input type="file" accept="image/*" className="sr-only" onChange={(e) => onImage(e.target.files?.[0])} />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={(e) => onImage(e.target.files?.[0])}
+                    />
                   </label>
                 </Button>
-                <Button type="button" variant={showTable || f.metrics.length ? "selected" : "soft"} size="sm" onClick={() => {
-                  setShowTable(true);
-                  if (!f.metrics.length) set("metrics", [{ label: "", value: "" }]);
-                }}>
+                <Button
+                  type="button"
+                  variant={showTable || f.metrics.length ? "selected" : "soft"}
+                  size="sm"
+                  onClick={() => {
+                    setShowTable(true);
+                    if (!f.metrics.length) set("metrics", [{ label: "", value: "" }]);
+                  }}
+                >
                   <Table2 /> {isAnalysis ? "Financial metrics" : "Table"}
                 </Button>
               </div>
               {f.image && (
                 <div className="relative w-fit">
-                  <img src={f.image} alt="Attachment preview" className="max-h-40 rounded-md border" />
-                  <button type="button" aria-label="Remove image" onClick={() => set("image", undefined)} className="absolute right-1 top-1 rounded bg-background/80 p-1">
+                  <img
+                    src={f.image}
+                    alt="Attachment preview"
+                    className="max-h-40 rounded-md border"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Remove image"
+                    onClick={() => set("image", undefined)}
+                    className="absolute right-1 top-1 rounded bg-background/80 p-1"
+                  >
                     <X className="size-3.5" />
                   </button>
                 </div>
               )}
               <div className="flex items-center gap-2">
                 <Link2 className="size-4 text-muted-foreground" />
-                <Input value={f.link} onChange={(e) => set("link", e.target.value)} placeholder="Add a link (https://…)" aria-label="Link" />
+                <Input
+                  value={f.link}
+                  onChange={(e) => set("link", e.target.value)}
+                  placeholder="Add a link (https://…)"
+                  aria-label="Link"
+                />
               </div>
               {(showTable || f.metrics.length > 0) && (
                 <div className="space-y-1.5 rounded-md border p-2">
                   {f.metrics.map((m, i) => (
                     <div key={i} className="flex gap-2">
-                      <Input value={m.label} placeholder="Metric" aria-label="Metric name" onChange={(e) => set("metrics", f.metrics.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
-                      <Input value={m.value} placeholder="Value" aria-label="Metric value" className="num" onChange={(e) => set("metrics", f.metrics.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))} />
-                      <Button type="button" variant="subtle" size="icon" aria-label="Remove row" onClick={() => set("metrics", f.metrics.filter((_, j) => j !== i))}>
+                      <Input
+                        value={m.label}
+                        placeholder="Metric"
+                        aria-label="Metric name"
+                        onChange={(e) =>
+                          set(
+                            "metrics",
+                            f.metrics.map((x, j) =>
+                              j === i ? { ...x, label: e.target.value } : x,
+                            ),
+                          )
+                        }
+                      />
+                      <Input
+                        value={m.value}
+                        placeholder="Value"
+                        aria-label="Metric value"
+                        className="num"
+                        onChange={(e) =>
+                          set(
+                            "metrics",
+                            f.metrics.map((x, j) =>
+                              j === i ? { ...x, value: e.target.value } : x,
+                            ),
+                          )
+                        }
+                      />
+                      <Button
+                        type="button"
+                        variant="subtle"
+                        size="icon"
+                        aria-label="Remove row"
+                        onClick={() =>
+                          set(
+                            "metrics",
+                            f.metrics.filter((_, j) => j !== i),
+                          )
+                        }
+                      >
                         <Trash2 />
                       </Button>
                     </div>
                   ))}
-                  <Button type="button" variant="subtle" size="xs" onClick={() => set("metrics", [...f.metrics, { label: "", value: "" }])}>
+                  <Button
+                    type="button"
+                    variant="subtle"
+                    size="xs"
+                    onClick={() => set("metrics", [...f.metrics, { label: "", value: "" }])}
+                  >
                     <Plus /> Add row
                   </Button>
                 </div>
@@ -421,8 +576,15 @@ export function CreatePostDialog() {
           </div>
 
           {/* Live preview */}
-          <div className={cn("min-h-0 overflow-y-auto border-l bg-surface/50 px-5 py-4", !mobilePreview && "hidden lg:block")}>
-            <div className="mb-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Live preview</div>
+          <div
+            className={cn(
+              "min-h-0 overflow-y-auto border-l bg-surface/50 px-5 py-4",
+              !mobilePreview && "hidden lg:block",
+            )}
+          >
+            <div className="mb-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              Live preview
+            </div>
             <div className="rounded-lg bg-card p-4">
               <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 {community && (
@@ -434,8 +596,12 @@ export function CreatePostDialog() {
                 {me.username} · just now
                 <FlairBadge flair={f.flair} />
               </div>
-              <h3 className="mt-2 font-display text-lg font-semibold">{f.title || "Your title appears here"}</h3>
-              {bodyText && !isAnalysis && <RichText text={bodyText} className="mt-2 text-sm text-muted-foreground" />}
+              <h3 className="mt-2 font-display text-lg font-semibold">
+                {f.title || "Your title appears here"}
+              </h3>
+              {bodyText && !isAnalysis && (
+                <RichText text={bodyText} className="mt-2 text-sm text-muted-foreground" />
+              )}
               {isAnalysis && (
                 <div className="mt-3 space-y-3 text-sm">
                   {(
@@ -450,7 +616,9 @@ export function CreatePostDialog() {
                     .filter(([, v]) => v.trim())
                     .map(([k, v]) => (
                       <div key={k}>
-                        <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{k}</div>
+                        <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          {k}
+                        </div>
                         <RichText text={v} className="mt-1" />
                       </div>
                     ))}
@@ -461,12 +629,14 @@ export function CreatePostDialog() {
               {f.metrics.some((m) => m.label && m.value) && (
                 <table className="mt-3 w-full text-sm">
                   <tbody>
-                    {f.metrics.filter((m) => m.label && m.value).map((m, i) => (
-                      <tr key={i} className="border-b last:border-0">
-                        <td className="py-1.5 text-muted-foreground">{m.label}</td>
-                        <td className="num py-1.5 text-right">{m.value}</td>
-                      </tr>
-                    ))}
+                    {f.metrics
+                      .filter((m) => m.label && m.value)
+                      .map((m, i) => (
+                        <tr key={i} className="border-b last:border-0">
+                          <td className="py-1.5 text-muted-foreground">{m.label}</td>
+                          <td className="num py-1.5 text-right">{m.value}</td>
+                        </tr>
+                      ))}
                   </tbody>
                 </table>
               )}
@@ -474,7 +644,15 @@ export function CreatePostDialog() {
               {tags.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1">
                   {tags.map((t) => (
-                    <span key={t} className={cn("num rounded px-1.5 py-0.5 text-[11px]", companyBySymbol(t) ? "bg-primary/10 text-primary" : "bg-elevated text-muted-foreground")}>
+                    <span
+                      key={t}
+                      className={cn(
+                        "num rounded px-1.5 py-0.5 text-[11px]",
+                        companyBySymbol(t)
+                          ? "bg-primary/10 text-primary"
+                          : "bg-elevated text-muted-foreground",
+                      )}
+                    >
                       #{t}
                     </span>
                   ))}
@@ -482,7 +660,8 @@ export function CreatePostDialog() {
               )}
             </div>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              Kaasu guidelines: no buy/sell calls or guaranteed-return claims, and disclose any position you hold in what you discuss.
+              Kaasu guidelines: no buy/sell calls or guaranteed-return claims, and disclose any
+              position you hold in what you discuss.
             </p>
           </div>
         </div>
@@ -492,7 +671,11 @@ export function CreatePostDialog() {
             {errors[0]}
           </div>
           <div className="flex gap-2">
-            <Button variant="subtle" className="lg:hidden" onClick={() => setMobilePreview((v) => !v)}>
+            <Button
+              variant="subtle"
+              className="lg:hidden"
+              onClick={() => setMobilePreview((v) => !v)}
+            >
               {mobilePreview ? "Edit" : "Preview"}
             </Button>
             <Button variant="soft" onClick={draft}>

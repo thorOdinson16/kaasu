@@ -37,7 +37,8 @@ function CommentItem({
   const kids = sort(childrenOf(comment.id));
   const vote = state.commentVotes[comment.id];
   const score = comment.votes + (vote ?? 0);
-  const countDescendants = (id: string): number => childrenOf(id).reduce((n, c) => n + 1 + countDescendants(c.id), 0);
+  const countDescendants = (id: string): number =>
+    childrenOf(id).reduce((n, c) => n + 1 + countDescendants(c.id), 0);
 
   return (
     <li className="relative" id={comment.id}>
@@ -54,17 +55,29 @@ function CommentItem({
         </div>
         <div className="min-w-0 flex-1 pb-3">
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <Link to="/profile/$username" params={{ username: comment.author }} className="font-semibold text-foreground hover:underline">
+            <Link
+              to="/profile/$username"
+              params={{ username: comment.author }}
+              className="font-semibold text-foreground hover:underline"
+            >
               {comment.author}
             </Link>
-            {comment.author === opAuthor && <span className="rounded bg-primary/15 px-1 text-[10px] font-semibold text-primary">OP</span>}
+            {comment.author === opAuthor && (
+              <span className="rounded bg-primary/15 px-1 text-[10px] font-semibold text-primary">
+                OP
+              </span>
+            )}
             <ContributorBadge username={comment.author} />
             <span>·</span>
             <time>{timeAgo(comment.createdAt)}</time>
             {comment.local && <span className="text-primary">· this device</span>}
             {collapsed && (
-              <button onClick={() => setCollapsed(false)} className="ml-1 inline-flex items-center gap-1 rounded bg-elevated px-1.5 py-0.5 text-foreground hover:bg-accent">
-                <Plus className="size-3" /> {countDescendants(comment.id)} more {countDescendants(comment.id) === 1 ? "reply" : "replies"}
+              <button
+                onClick={() => setCollapsed(false)}
+                className="ml-1 inline-flex items-center gap-1 rounded bg-elevated px-1.5 py-0.5 text-foreground hover:bg-accent"
+              >
+                <Plus className="size-3" /> {countDescendants(comment.id)} more{" "}
+                {countDescendants(comment.id) === 1 ? "reply" : "replies"}
               </button>
             )}
           </div>
@@ -72,7 +85,13 @@ function CommentItem({
             <>
               <RichText text={comment.body} className="mt-1 text-sm text-foreground/90" />
               <div className="-ml-1 mt-1 flex items-center gap-1">
-                <VoteControl orientation="horizontal" size="sm" score={score} vote={vote} onVote={(d) => voteComment(comment.id, d)} />
+                <VoteControl
+                  orientation="horizontal"
+                  size="sm"
+                  score={score}
+                  vote={vote}
+                  onVote={(d) => voteComment(comment.id, d)}
+                />
                 <Button variant="subtle" size="xs" onClick={() => setReplying((r) => !r)}>
                   <MessageSquareReply /> Reply
                 </Button>
@@ -81,20 +100,42 @@ function CommentItem({
                     <Minus /> Collapse
                   </Button>
                 )}
-                <Button variant="subtle" size="xs" onClick={() => setReportOpen(true)} aria-label="Report comment">
+                <Button
+                  variant="subtle"
+                  size="xs"
+                  onClick={() => setReportOpen(true)}
+                  aria-label="Report comment"
+                >
                   <Flag />
                 </Button>
-                <ReportDialog targetId={comment.id} open={reportOpen} onOpenChange={setReportOpen} />
+                <ReportDialog
+                  targetId={comment.id}
+                  open={reportOpen}
+                  onOpenChange={setReportOpen}
+                />
               </div>
               {replying && (
                 <div className="mt-2">
-                  <CommentComposer postId={comment.postId} parentId={comment.id} autoFocus onDone={() => setReplying(false)} placeholder={`Reply to ${comment.author}…`} />
+                  <CommentComposer
+                    postId={comment.postId}
+                    parentId={comment.id}
+                    autoFocus
+                    onDone={() => setReplying(false)}
+                    placeholder={`Reply to ${comment.author}…`}
+                  />
                 </div>
               )}
               {kids.length > 0 && (
                 <ul className={cn("mt-3 space-y-1", depth >= 5 && "-ml-6")}>
                   {kids.map((k) => (
-                    <CommentItem key={k.id} comment={k} childrenOf={childrenOf} sort={sort} depth={depth + 1} opAuthor={opAuthor} />
+                    <CommentItem
+                      key={k.id}
+                      comment={k}
+                      childrenOf={childrenOf}
+                      sort={sort}
+                      depth={depth + 1}
+                      opAuthor={opAuthor}
+                    />
                   ))}
                 </ul>
               )}
@@ -136,7 +177,13 @@ export function CommentThread({ postId, opAuthor }: { postId: string; opAuthor: 
         <div className="flex items-center gap-1 text-xs" role="group" aria-label="Sort comments">
           <span className="mr-1 text-muted-foreground">Sort by</span>
           {(["Best", "Newest", "Oldest"] as const).map((s) => (
-            <Button key={s} size="xs" variant={sortBy === s ? "selected" : "subtle"} onClick={() => setSortBy(s)} aria-pressed={sortBy === s}>
+            <Button
+              key={s}
+              size="xs"
+              variant={sortBy === s ? "selected" : "subtle"}
+              onClick={() => setSortBy(s)}
+              aria-pressed={sortBy === s}
+            >
               {s}
             </Button>
           ))}
@@ -152,7 +199,14 @@ export function CommentThread({ postId, opAuthor }: { postId: string; opAuthor: 
       ) : (
         <ul className="space-y-1">
           {roots.map((c) => (
-            <CommentItem key={c.id} comment={c} childrenOf={childrenOf} sort={sort} depth={0} opAuthor={opAuthor} />
+            <CommentItem
+              key={c.id}
+              comment={c}
+              childrenOf={childrenOf}
+              sort={sort}
+              depth={0}
+              opAuthor={opAuthor}
+            />
           ))}
         </ul>
       )}

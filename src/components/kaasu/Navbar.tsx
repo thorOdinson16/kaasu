@@ -3,7 +3,14 @@ import { LogOut, Menu, PenSquare, Search, User } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useKaasu } from "@/lib/store";
 
@@ -27,7 +34,13 @@ export function Navbar() {
 
   return (
     <header className="flex h-14 items-center gap-3 border-b bg-background/95 px-3 backdrop-blur sm:px-4">
-      <Button variant="subtle" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setMenuOpen(true)}>
+      <Button
+        variant="subtle"
+        size="icon"
+        className="lg:hidden"
+        aria-label="Open menu"
+        onClick={() => setMenuOpen(true)}
+      >
         <Menu className="size-5" />
       </Button>
       <KaasuLogo />
@@ -57,7 +70,13 @@ export function Navbar() {
       </button>
 
       <div className="ml-auto flex items-center gap-1 md:ml-2">
-        <Button variant="subtle" size="icon" className="md:hidden" aria-label="Search" onClick={() => setSearchOpen(true)}>
+        <Button
+          variant="subtle"
+          size="icon"
+          className="md:hidden"
+          aria-label="Search"
+          onClick={() => setSearchOpen(true)}
+        >
           <Search className="size-5" />
         </Button>
         <Button size="sm" className="hidden sm:inline-flex" onClick={() => openComposer()}>
@@ -74,7 +93,9 @@ export function Navbar() {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>
                 {state.user.username}
-                <div className="text-[11px] font-normal text-muted-foreground">Demo session · this device</div>
+                <div className="text-[11px] font-normal text-muted-foreground">
+                  Demo session · this device
+                </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
@@ -107,18 +128,37 @@ export function Navbar() {
           </div>
           <div className="mb-5 grid grid-cols-2 gap-1">
             {NAV.map((n) => (
-              <Link key={n.to} to={n.to} onClick={() => setMenuOpen(false)} className="rounded-md bg-card px-3 py-2 text-sm hover:bg-elevated">
+              <Link
+                key={n.to}
+                to={n.to}
+                onClick={() => setMenuOpen(false)}
+                className="rounded-md bg-card px-3 py-2 text-sm hover:bg-elevated"
+              >
                 {n.label}
               </Link>
             ))}
-            <Link to="/pricing" onClick={() => setMenuOpen(false)} className="rounded-md bg-card px-3 py-2 text-sm hover:bg-elevated">
+            <Link
+              to="/pricing"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-md bg-card px-3 py-2 text-sm hover:bg-elevated"
+            >
               Pricing
             </Link>
-            <Link to="/about" onClick={() => setMenuOpen(false)} className="rounded-md bg-card px-3 py-2 text-sm hover:bg-elevated">
+            <Link
+              to="/about"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-md bg-card px-3 py-2 text-sm hover:bg-elevated"
+            >
               About
             </Link>
           </div>
-          <Button className="mb-5 w-full" onClick={() => { setMenuOpen(false); openComposer(); }}>
+          <Button
+            className="mb-5 w-full"
+            onClick={() => {
+              setMenuOpen(false);
+              openComposer();
+            }}
+          >
             <PenSquare /> Create Post
           </Button>
           <LeftSidebar onNavigate={() => setMenuOpen(false)} />

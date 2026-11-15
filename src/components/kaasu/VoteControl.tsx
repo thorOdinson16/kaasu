@@ -11,10 +11,10 @@ export function VoteControl({
   size = "md",
 }: {
   score: number;
-  vote?: 1 | -1;
+  vote?: 1 | -1 | undefined;
   onVote: (dir: 1 | -1) => void;
-  orientation?: "vertical" | "horizontal";
-  size?: "sm" | "md";
+  orientation?: "vertical" | "horizontal" | undefined;
+  size?: "sm" | "md" | undefined;
 }) {
   const icon = size === "sm" ? "size-4" : "size-5";
   return (

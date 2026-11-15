@@ -12,7 +12,8 @@ export const news: NewsItem[] = [
     publisher: DEMO_PUBLISHER,
     createdAt: hoursAgo(14),
     category: "Indian Markets",
-    summary: "An explainer on the global and local factors that tend to coincide with FPI selling, and how domestic flows can offset it.",
+    summary:
+      "An explainer on the global and local factors that tend to coincide with FPI selling, and how domestic flows can offset it.",
     body: [
       "Foreign portfolio investors (FPIs) allocate across many emerging markets at once. Weeks of net selling in India often reflect global decisions — a stronger dollar, higher US yields or a shift toward other markets — rather than India-specific news.",
       "Domestic institutional investors, supported by recurring retail investments, have increasingly acted as a counterweight. This explainer uses no real flow figures; it describes a common pattern discussed by market participants.",
@@ -28,7 +29,8 @@ export const news: NewsItem[] = [
     publisher: DEMO_PUBLISHER,
     createdAt: hoursAgo(10),
     category: "Economy",
-    summary: "Stance, liquidity commentary and inflation projections can matter as much as the headline rate. Here's what each signals.",
+    summary:
+      "Stance, liquidity commentary and inflation projections can matter as much as the headline rate. Here's what each signals.",
     body: [
       "The headline decision on the policy repo rate is only one part of a monetary policy statement. The stated stance, commentary on system liquidity, and revised projections for inflation and growth are closely read by bond and banking-sector participants.",
       "This is an illustrative explainer and does not describe any specific policy meeting.",
@@ -44,7 +46,8 @@ export const news: NewsItem[] = [
     publisher: DEMO_PUBLISHER,
     createdAt: hoursAgo(20),
     category: "Corporate News",
-    summary: "Retail footprint, digital subscriber trends and capital spending are frequent discussion points before a results announcement.",
+    summary:
+      "Retail footprint, digital subscriber trends and capital spending are frequent discussion points before a results announcement.",
     body: [
       "Ahead of quarterly results, discussion around Reliance Industries commonly centres on the growth of its retail and digital businesses relative to its energy operations, as well as the pace of capital expenditure.",
       "This item is a sample written for the Kaasu prototype. It does not report any actual result, guidance or company statement.",
@@ -60,7 +63,8 @@ export const news: NewsItem[] = [
     publisher: DEMO_PUBLISHER,
     createdAt: hoursAgo(26),
     category: "Banking",
-    summary: "When loans grow faster than deposits, banks face a choice between slower lending and higher funding costs.",
+    summary:
+      "When loans grow faster than deposits, banks face a choice between slower lending and higher funding costs.",
     body: [
       "Banks fund loans largely through deposits. When credit demand outpaces deposit growth, lenders may raise deposit rates, lean on costlier borrowings, or slow lending — each with implications for margins.",
       "This is an illustrative explainer and contains no real bank data.",
@@ -76,7 +80,8 @@ export const news: NewsItem[] = [
     publisher: DEMO_PUBLISHER,
     createdAt: hoursAgo(32),
     category: "Technology",
-    summary: "How client budgets, large deals and AI-led efficiency shape the outlook conversation for Indian IT companies.",
+    summary:
+      "How client budgets, large deals and AI-led efficiency shape the outlook conversation for Indian IT companies.",
     body: [
       "Indian IT services companies earn a large share of revenue from discretionary projects that clients can delay when budgets tighten. Large multi-year deals offer visibility, while AI tools are changing how work is priced.",
       "Sample explainer for the prototype; no real company guidance is described.",
@@ -92,7 +97,8 @@ export const news: NewsItem[] = [
     publisher: DEMO_PUBLISHER,
     createdAt: hoursAgo(40),
     category: "Commodities",
-    summary: "Indian gold prices reflect both the global dollar price and the USD/INR exchange rate.",
+    summary:
+      "Indian gold prices reflect both the global dollar price and the USD/INR exchange rate.",
     body: [
       "Gold is priced globally in US dollars. For Indian buyers, the domestic price also moves with the rupee: a weaker rupee raises the local price even if the dollar price is unchanged.",
       "Illustrative explainer; figures on Kaasu's ticker are demo data.",
@@ -108,7 +114,8 @@ export const news: NewsItem[] = [
     publisher: DEMO_PUBLISHER,
     createdAt: hoursAgo(8),
     category: "Commodities",
-    summary: "India imports most of its crude, so oil prices ripple through inflation, the current account and several sectors' margins.",
+    summary:
+      "India imports most of its crude, so oil prices ripple through inflation, the current account and several sectors' margins.",
     body: [
       "Oil marketing companies, aviation, paints, tyres and chemicals are commonly cited as sensitive to crude prices because petroleum-derived inputs form a large share of their costs.",
       "This is a sample explainer for the prototype; the crude move shown on the ticker is demo data.",
@@ -124,7 +131,8 @@ export const news: NewsItem[] = [
     publisher: DEMO_PUBLISHER,
     createdAt: hoursAgo(48),
     category: "Global Markets",
-    summary: "Higher risk-free returns in the US can reduce the relative appeal of emerging-market assets.",
+    summary:
+      "Higher risk-free returns in the US can reduce the relative appeal of emerging-market assets.",
     body: [
       "When US Treasury yields rise, global investors earn more on a low-risk asset, which can raise the bar for investing in riskier emerging markets. The effect varies with growth expectations and currency moves.",
       "Illustrative explainer for the Kaasu prototype.",
@@ -140,7 +148,8 @@ export const news: NewsItem[] = [
     publisher: DEMO_PUBLISHER,
     createdAt: hoursAgo(54),
     category: "IPOs",
-    summary: "Listing requirements, disclosure depth and liquidity differ between the two segments.",
+    summary:
+      "Listing requirements, disclosure depth and liquidity differ between the two segments.",
     body: [
       "Smaller companies can list on dedicated SME platforms with different eligibility norms than the main board. Liquidity after listing can be thinner, and disclosure depth may differ.",
       "Sample explainer; no specific IPO is described.",
@@ -156,7 +165,8 @@ export const news: NewsItem[] = [
     publisher: DEMO_PUBLISHER,
     createdAt: hoursAgo(60),
     category: "Regulation",
-    summary: "Conflicts of interest, paid promotion and credentials — what readers should look for before trusting a post.",
+    summary:
+      "Conflicts of interest, paid promotion and credentials — what readers should look for before trusting a post.",
     body: [
       "Financial opinions online can be influenced by holdings, sponsorships or affiliate arrangements. Clear disclosure helps readers weigh an argument appropriately. Kaasu shows self-disclosed interests on every contributor profile and labels any sponsored content.",
       "Illustrative explainer; it does not summarise any specific regulation.",
@@ -187,7 +197,8 @@ export const news: NewsItem[] = [
     publisher: DEMO_PUBLISHER,
     createdAt: hoursAgo(80),
     category: "Corporate News",
-    summary: "ARPU links tariffs, subscriber mix and data usage to a telecom operator's revenue growth.",
+    summary:
+      "ARPU links tariffs, subscriber mix and data usage to a telecom operator's revenue growth.",
     body: [
       "Average revenue per user (ARPU) is a key metric for telecom operators. It rises with tariff changes, a shift toward postpaid and higher data consumption.",
       "Sample explainer; no actual company metrics are reported.",

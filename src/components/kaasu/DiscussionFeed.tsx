@@ -4,7 +4,15 @@ import type { Post } from "@/lib/types";
 
 import { DiscussionCard } from "./DiscussionCard";
 
-export function DiscussionFeed({ posts, empty, showCommunity = true }: { posts: Post[]; empty?: ReactNode; showCommunity?: boolean }) {
+export function DiscussionFeed({
+  posts,
+  empty,
+  showCommunity = true,
+}: {
+  posts: Post[];
+  empty?: ReactNode;
+  showCommunity?: boolean;
+}) {
   if (posts.length === 0)
     return (
       <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">

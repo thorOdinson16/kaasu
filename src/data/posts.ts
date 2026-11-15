@@ -157,7 +157,8 @@ export const seedPosts: Post[] = [
         { label: "P/E (demo)", value: "24.1x" },
         { label: "Dividend yield (demo)", value: "2.6%" },
       ],
-      sources: "Company annual reports and investor presentations (user-cited; not verified by Kaasu).",
+      sources:
+        "Company annual reports and investor presentations (user-cited; not verified by Kaasu).",
       horizon: "2–3 years",
     },
   },

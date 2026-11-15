@@ -6,7 +6,15 @@ import { cn } from "@/lib/utils";
 export function KaasuMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-8", className)}>
-      <rect x="1" y="1" width="30" height="30" rx="8" className="fill-primary/12 stroke-primary/40" strokeWidth="1" />
+      <rect
+        x="1"
+        y="1"
+        width="30"
+        height="30"
+        rx="8"
+        className="fill-primary/12 stroke-primary/40"
+        strokeWidth="1"
+      />
       <g className="stroke-primary" strokeLinecap="round" strokeLinejoin="round" fill="none">
         <path d="M10 7.5v17" strokeWidth="3" />
         <path d="M10 17.5 14.5 13.5 17.5 15.5 22.5 8.5" strokeWidth="2.4" />
@@ -21,7 +29,12 @@ export function KaasuMark({ className }: { className?: string }) {
 
 export function KaasuLogo({ showTagline = true }: { showTagline?: boolean }) {
   return (
-    <Link to="/" search={{ tab: undefined }} className="flex items-center gap-2.5" aria-label="Kaasu home">
+    <Link
+      to="/"
+      search={{ tab: undefined }}
+      className="flex items-center gap-2.5"
+      aria-label="Kaasu home"
+    >
       <KaasuMark />
       <span className="flex flex-col leading-none">
         <span className="font-display text-[19px] font-bold tracking-[0.14em]">KAASU</span>

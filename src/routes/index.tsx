@@ -9,15 +9,22 @@ import { useKaasu } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (s: Record<string, unknown>): { tab?: string } => ({
-    tab: typeof s.tab === "string" ? s.tab : undefined,
+  validateSearch: (s: Record<string, unknown>): { tab?: string | undefined } => ({
+    tab: typeof s["tab"] === "string" ? s["tab"] : undefined,
   }),
   head: () => ({
     meta: [
       { title: "Kaasu — The market is talking" },
-      { name: "description", content: "A discussion-first community for Indian and global markets: stocks, macro, commodities, IPOs and more." },
+      {
+        name: "description",
+        content:
+          "A discussion-first community for Indian and global markets: stocks, macro, commodities, IPOs and more.",
+      },
       { property: "og:title", content: "Kaasu — The market is talking" },
-      { property: "og:description", content: "Explore ideas, opinions and conversations from across the financial world." },
+      {
+        property: "og:description",
+        content: "Explore ideas, opinions and conversations from across the financial world.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -40,8 +47,12 @@ function Home() {
   return (
     <AppLayout right={<HomeRail />}>
       <div className="mb-4">
-        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[28px]">The market is talking.</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Explore ideas, opinions and conversations from across the financial world.</p>
+        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[28px]">
+          The market is talking.
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Explore ideas, opinions and conversations from across the financial world.
+        </p>
       </div>
       <PostComposerBar />
       <div className="sticky top-[5.5rem] z-20 -mx-1 mt-4 bg-background/95 px-1 py-2 backdrop-blur">
@@ -56,7 +67,9 @@ function Home() {
               resetScroll={false}
               className={cn(
                 "shrink-0 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                tab === t ? "bg-elevated text-foreground" : "text-muted-foreground hover:text-foreground",
+                tab === t
+                  ? "bg-elevated text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {t}
@@ -65,16 +78,20 @@ function Home() {
         </div>
       </div>
       <div className="mb-2 flex items-center justify-between px-1 text-[11px] text-muted-foreground">
-        <span>{list.length} discussions · {tab}</span>
-        <span className="font-mono uppercase tracking-wider">Demo posts · fictional contributors</span>
+        <span>
+          {list.length} discussions · {tab}
+        </span>
+        <span className="font-mono uppercase tracking-wider">
+          Demo posts · fictional contributors
+        </span>
       </div>
       <DiscussionFeed
         posts={list}
         empty={
           tab === "Following" ? (
             <>
-              You're not following any companies or contributors yet. Follow a company from its page, or a contributor from their profile,
-              and their discussions will show up here.
+              You're not following any companies or contributors yet. Follow a company from its
+              page, or a contributor from their profile, and their discussions will show up here.
             </>
           ) : tab === "Unanswered" ? (
             "Every question has at least one reply. Nice."

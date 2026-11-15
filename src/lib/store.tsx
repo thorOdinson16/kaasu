@@ -1,4 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { DEFAULT_JOINED } from "@/data/communities";
 import { seedComments } from "@/data/comments";
@@ -65,16 +74,16 @@ const STORAGE_KEY = "kaasu-demo-v1";
 export const GUEST: DemoUser = { username: "DemoGuest", displayName: "Demo Guest" };
 
 export interface ComposerPrefill {
-  mode?: "quick" | "analysis";
-  community?: string;
-  companies?: string[];
-  instruments?: string[];
-  flair?: Flair;
-  title?: string;
-  body?: string;
-  newsId?: string;
-  link?: string;
-  draftId?: string;
+  mode?: "quick" | "analysis" | undefined;
+  community?: string | undefined;
+  companies?: string[] | undefined;
+  instruments?: string[] | undefined;
+  flair?: Flair | undefined;
+  title?: string | undefined;
+  body?: string | undefined;
+  newsId?: string | undefined;
+  link?: string | undefined;
+  draftId?: string | undefined;
 }
 
 export interface NewPostInput {
@@ -85,10 +94,10 @@ export interface NewPostInput {
   companies: string[];
   instruments: string[];
   tags: string[];
-  newsId?: string;
-  research?: ResearchBody;
-  image?: string;
-  link?: string;
+  newsId?: string | undefined;
+  research?: ResearchBody | undefined;
+  image?: string | undefined;
+  link?: string | undefined;
 }
 
 const seedCommentCounts = seedComments.reduce<Record<string, number>>((acc, c) => {
@@ -96,7 +105,8 @@ const seedCommentCounts = seedComments.reduce<Record<string, number>>((acc, c) =
   return acc;
 }, {});
 
-const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const uid = (p: string) =>
+  `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 function toggle(list: string[], v: string) {
   return list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -143,7 +153,8 @@ function useKaasuValue() {
 
   const commentCount = useCallback(
     (postId: string) =>
-      (seedCommentCounts[postId] ?? 0) + state.userComments.filter((c) => c.postId === postId).length,
+      (seedCommentCounts[postId] ?? 0) +
+      state.userComments.filter((c) => c.postId === postId).length,
     [state.userComments],
   );
 
@@ -175,11 +186,13 @@ function useKaasuValue() {
           else next[id] = dir;
           return { ...s, commentVotes: next };
         }),
-      toggleBookmark: (id: string) => setState((s) => ({ ...s, bookmarks: toggle(s.bookmarks, id) })),
+      toggleBookmark: (id: string) =>
+        setState((s) => ({ ...s, bookmarks: toggle(s.bookmarks, id) })),
       toggleJoin: (slug: string) => setState((s) => ({ ...s, joined: toggle(s.joined, slug) })),
       toggleFollowCompany: (sym: string) =>
         setState((s) => ({ ...s, followedCompanies: toggle(s.followedCompanies, sym) })),
-      toggleFollowUser: (u: string) => setState((s) => ({ ...s, followedUsers: toggle(s.followedUsers, u) })),
+      toggleFollowUser: (u: string) =>
+        setState((s) => ({ ...s, followedUsers: toggle(s.followedUsers, u) })),
       addPost: (input: NewPostInput): Post => {
         const post: Post = {
           id: uid("u"),
@@ -190,7 +203,11 @@ function useKaasuValue() {
           local: true,
           ...input,
         };
-        setState((s) => ({ ...s, userPosts: [post, ...s.userPosts], postVotes: { ...s.postVotes } }));
+        setState((s) => ({
+          ...s,
+          userPosts: [post, ...s.userPosts],
+          postVotes: { ...s.postVotes },
+        }));
         return post;
       },
       addComment: (postId: string, parentId: string | null, body: string): Comment => {
@@ -207,26 +224,35 @@ function useKaasuValue() {
         setState((s) => ({ ...s, userComments: [...s.userComments, c] }));
         return c;
       },
-      saveDraft: (d: Omit<Draft, "id" | "savedAt"> & { id?: string }) =>
+      saveDraft: (d: Omit<Draft, "id" | "savedAt"> & { id?: string | undefined }) =>
         setState((s) => {
           const id = d.id ?? uid("d");
           const draft: Draft = { ...d, id, savedAt: Date.now() };
           return { ...s, drafts: [draft, ...s.drafts.filter((x) => x.id !== id)] };
         }),
-      deleteDraft: (id: string) => setState((s) => ({ ...s, drafts: s.drafts.filter((d) => d.id !== id) })),
+      deleteDraft: (id: string) =>
+        setState((s) => ({ ...s, drafts: s.drafts.filter((d) => d.id !== id) })),
       markNotificationsRead: (ids: string[]) =>
-        setState((s) => ({ ...s, readNotifications: Array.from(new Set([...s.readNotifications, ...ids])) })),
+        setState((s) => ({
+          ...s,
+          readNotifications: Array.from(new Set([...s.readNotifications, ...ids])),
+        })),
       report: (targetId: string, reason: string) =>
         setState((s) => ({ ...s, reports: [...s.reports, { targetId, reason, at: Date.now() }] })),
       hidePost: (id: string) => setState((s) => ({ ...s, hidden: [...s.hidden, id] })),
-      joinWaitlist: (plan: string) => setState((s) => ({ ...s, waitlist: Array.from(new Set([...s.waitlist, plan])) })),
+      joinWaitlist: (plan: string) =>
+        setState((s) => ({ ...s, waitlist: Array.from(new Set([...s.waitlist, plan])) })),
       signIn: (u: DemoUser) =>
         setState((s) => ({
           ...s,
           user: u,
           // Re-attribute guest activity to the chosen demo name.
-          userPosts: s.userPosts.map((p) => (p.author === GUEST.username ? { ...p, author: u.username } : p)),
-          userComments: s.userComments.map((c) => (c.author === GUEST.username ? { ...c, author: u.username } : c)),
+          userPosts: s.userPosts.map((p) =>
+            p.author === GUEST.username ? { ...p, author: u.username } : p,
+          ),
+          userComments: s.userComments.map((c) =>
+            c.author === GUEST.username ? { ...c, author: u.username } : c,
+          ),
         })),
       signOut: () => setState((s) => ({ ...s, user: null })),
       resetDemo: () => setState(DEFAULT_STATE),

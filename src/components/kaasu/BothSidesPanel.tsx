@@ -22,9 +22,13 @@ export function BothSidesPanel({ data, compact = false }: { data: BothSides; com
     const threads = bull ? bulls : bears;
     return (
       <div className="rounded-lg border bg-surface/50 p-4">
-        <div className={bull ? "flex items-center gap-2 text-up" : "flex items-center gap-2 text-down"}>
+        <div
+          className={bull ? "flex items-center gap-2 text-up" : "flex items-center gap-2 text-down"}
+        >
           {bull ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
-          <h3 className="font-display text-sm font-semibold">{bull ? "Bullish perspectives" : "Bearish perspectives"}</h3>
+          <h3 className="font-display text-sm font-semibold">
+            {bull ? "Bullish perspectives" : "Bearish perspectives"}
+          </h3>
         </div>
         <ul className="mt-3 space-y-3">
           {points.map((p) => (
@@ -36,9 +40,16 @@ export function BothSidesPanel({ data, compact = false }: { data: BothSides; com
         </ul>
         {threads.length > 0 && (
           <div className="mt-3 space-y-1 border-t pt-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Community theses</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Community theses
+            </div>
             {threads.map((t) => (
-              <Link key={t.id} to="/discussion/$id" params={{ id: t.id }} className="block text-sm text-info hover:underline">
+              <Link
+                key={t.id}
+                to="/discussion/$id"
+                params={{ id: t.id }}
+                className="block text-sm text-info hover:underline"
+              >
                 {t.title}
               </Link>
             ))}
@@ -48,9 +59,17 @@ export function BothSidesPanel({ data, compact = false }: { data: BothSides; com
           size="xs"
           variant="soft"
           className="mt-3"
-          onClick={() => openComposer({ ...base, mode: "analysis", flair: bull ? "Bullish" : "Bearish", title: `${bull ? "Bull" : "Bear"} case: ${data.topic} — ` })}
+          onClick={() =>
+            openComposer({
+              ...base,
+              mode: "analysis",
+              flair: bull ? "Bullish" : "Bearish",
+              title: `${bull ? "Bull" : "Bear"} case: ${data.topic} — `,
+            })
+          }
         >
-          <MessageSquarePlus /> {bull ? "Add a bullish argument" : "Challenge with a bearish argument"}
+          <MessageSquarePlus />{" "}
+          {bull ? "Add a bullish argument" : "Challenge with a bearish argument"}
         </Button>
       </div>
     );
@@ -65,7 +84,8 @@ export function BothSidesPanel({ data, compact = false }: { data: BothSides; com
             <h2 className="font-display font-semibold">Both Sides of the Market · {data.topic}</h2>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Illustrative arguments, not investment recommendations. Kaasu never declares a winning side based on votes.
+            Illustrative arguments, not investment recommendations. Kaasu never declares a winning
+            side based on votes.
           </p>
         </div>
       </div>
@@ -76,15 +96,23 @@ export function BothSidesPanel({ data, compact = false }: { data: BothSides; com
       {!compact && (
         <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Shared assumptions</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Shared assumptions
+            </div>
             <ul className="mt-1 list-disc pl-5 text-muted-foreground">
-              {data.assumptions.map((a) => <li key={a}>{a}</li>)}
+              {data.assumptions.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
             </ul>
           </div>
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Relevant sources</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Relevant sources
+            </div>
             <ul className="mt-1 list-disc pl-5 text-muted-foreground">
-              {data.sources.map((a) => <li key={a}>{a}</li>)}
+              {data.sources.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
             </ul>
           </div>
         </div>

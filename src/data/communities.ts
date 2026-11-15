@@ -29,7 +29,8 @@ export const communities: Community[] = [
     handle: "k·indianequities",
     icon: "candles",
     hue: 150,
-    description: "Company-level discussion on listed Indian businesses — large, mid and small caps.",
+    description:
+      "Company-level discussion on listed Indian businesses — large, mid and small caps.",
     members: 12100,
     category: "Equities",
     rules: baseRules,
@@ -178,7 +179,8 @@ export const communities: Community[] = [
     handle: "k·technicals",
     icon: "activity",
     hue: 280,
-    description: "Price action, levels, volume and indicators — with charts and stated invalidation.",
+    description:
+      "Price action, levels, volume and indicators — with charts and stated invalidation.",
     members: 6600,
     category: "Learning",
     rules: [...baseRules, "Every setup must state the level that would invalidate it."],

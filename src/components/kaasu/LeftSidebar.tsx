@@ -28,7 +28,8 @@ const CATEGORIES = [
 // Illustrative activity indicators for the demo — communities with posts in the last few hours.
 const ACTIVE = new Set(["indian-markets", "stock-analysis", "banking-finance", "macroeconomics"]);
 
-const item = "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground";
+const item =
+  "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground";
 
 export function LeftSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { state } = useKaasu();
@@ -50,19 +51,37 @@ export function LeftSidebar({ onNavigate }: { onNavigate?: () => void }) {
             <m.icon className="size-4" /> {m.label}
           </Link>
         ))}
-        <Link to="/saved" onClick={onNavigate} className={item} activeProps={{ className: "bg-elevated text-foreground font-medium" }}>
+        <Link
+          to="/saved"
+          onClick={onNavigate}
+          className={item}
+          activeProps={{ className: "bg-elevated text-foreground font-medium" }}
+        >
           <Bookmark className="size-4" /> Saved
-          {state.bookmarks.length > 0 && <span className="num ml-auto text-xs">{state.bookmarks.length}</span>}
+          {state.bookmarks.length > 0 && (
+            <span className="num ml-auto text-xs">{state.bookmarks.length}</span>
+          )}
         </Link>
-        <Link to="/activity" onClick={onNavigate} className={item} activeProps={{ className: "bg-elevated text-foreground font-medium" }}>
+        <Link
+          to="/activity"
+          onClick={onNavigate}
+          className={item}
+          activeProps={{ className: "bg-elevated text-foreground font-medium" }}
+        >
           <Activity className="size-4" /> My Activity
         </Link>
       </div>
 
       <div>
-        <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Your communities</div>
+        <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Your communities
+        </div>
         <div className="space-y-0.5">
-          {joined.length === 0 && <p className="px-3 py-2 text-xs text-muted-foreground">You haven't joined any communities yet.</p>}
+          {joined.length === 0 && (
+            <p className="px-3 py-2 text-xs text-muted-foreground">
+              You haven't joined any communities yet.
+            </p>
+          )}
           {joined.map((c) => (
             <Link
               key={c.slug}
@@ -74,7 +93,12 @@ export function LeftSidebar({ onNavigate }: { onNavigate?: () => void }) {
             >
               <CommunityIcon slug={c.slug} />
               <span className="flex-1 truncate">{c.name}</span>
-              {ACTIVE.has(c.slug) && <span className="size-1.5 animate-pulse-dot rounded-full bg-primary" title="Active now (demo)" />}
+              {ACTIVE.has(c.slug) && (
+                <span
+                  className="size-1.5 animate-pulse-dot rounded-full bg-primary"
+                  title="Active now (demo)"
+                />
+              )}
             </Link>
           ))}
         </div>
@@ -86,7 +110,9 @@ export function LeftSidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <div>
-        <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Market categories</div>
+        <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Market categories
+        </div>
         <div className="flex flex-wrap gap-1.5 px-2">
           {CATEGORIES.map((c) => (
             <Link

@@ -40,15 +40,31 @@ export function DiscussionCard({
       )}
     >
       <div className="pt-0.5">
-        <VoteControl score={score(post)} vote={state.postVotes[post.id]} onVote={(d) => votePost(post.id, d)} />
+        <VoteControl
+          score={score(post)}
+          vote={state.postVotes[post.id]}
+          onVote={(d) => votePost(post.id, d)}
+        />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <PostMeta community={post.community} author={post.author} createdAt={post.createdAt} flair={post.flair} showCommunity={showCommunity} />
+          <PostMeta
+            community={post.community}
+            author={post.author}
+            createdAt={post.createdAt}
+            flair={post.flair}
+            showCommunity={showCommunity}
+          />
           {fresh ? (
-            <Badge variant="accent" className="shrink-0 text-[10px]">Just posted · this device</Badge>
+            <Badge variant="accent" className="shrink-0 text-[10px]">
+              Just posted · this device
+            </Badge>
           ) : (
-            !post.local && <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/60 sm:inline">Demo post</span>
+            !post.local && (
+              <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/60 sm:inline">
+                Demo post
+              </span>
+            )
           )}
         </div>
         <h3 className="mt-1.5 font-display text-[17px] font-semibold leading-snug text-foreground">
@@ -57,7 +73,9 @@ export function DiscussionCard({
           </Link>
         </h3>
         {!compact && (
-          <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{plainPreview(post.body)}</p>
+          <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            {plainPreview(post.body)}
+          </p>
         )}
         {post.image && !compact && (
           <img src={post.image} alt="" className="mt-2 max-h-64 rounded-md border object-cover" />
@@ -66,11 +84,16 @@ export function DiscussionCard({
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
             {post.research && (
               <span className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-1 text-primary">
-                <FileText className="size-3.5" /> Structured thesis · {post.research.horizon} horizon
+                <FileText className="size-3.5" /> Structured thesis · {post.research.horizon}{" "}
+                horizon
               </span>
             )}
             {news && (
-              <Link to="/news/$id" params={{ id: news.id }} className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-info/10 px-2 py-1 text-info hover:bg-info/15">
+              <Link
+                to="/news/$id"
+                params={{ id: news.id }}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-info/10 px-2 py-1 text-info hover:bg-info/15"
+              >
                 <Newspaper className="size-3.5 shrink-0" />
                 <span className="truncate">{news.headline}</span>
               </Link>

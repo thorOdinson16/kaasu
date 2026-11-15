@@ -12,7 +12,11 @@ export function CommunityCard({ community: c, posts }: { community: Community; p
       <div className="flex items-start gap-3">
         <CommunityIcon slug={c.slug} className="size-10 rounded-lg" />
         <div className="min-w-0 flex-1">
-          <Link to="/community/$slug" params={{ slug: c.slug }} className="block truncate font-display font-semibold hover:underline">
+          <Link
+            to="/community/$slug"
+            params={{ slug: c.slug }}
+            className="block truncate font-display font-semibold hover:underline"
+          >
             {c.name}
           </Link>
           <div className="text-xs text-muted-foreground">{c.handle}</div>

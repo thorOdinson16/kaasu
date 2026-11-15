@@ -1,4 +1,13 @@
-import { Eye, FileText, HelpCircle, MessageSquarePlus, Newspaper, PenSquare, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  Eye,
+  FileText,
+  HelpCircle,
+  MessageSquarePlus,
+  Newspaper,
+  PenSquare,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useKaasu, type ComposerPrefill } from "@/lib/store";
@@ -15,7 +24,13 @@ const QUICK: { label: string; icon: typeof PenSquare; prefill: ComposerPrefill }
   { label: "Bearish thesis", icon: TrendingDown, prefill: { mode: "analysis", flair: "Bearish" } },
 ];
 
-export function PostComposerBar({ base = {}, placeholder = "What's happening in the markets?" }: { base?: ComposerPrefill; placeholder?: string }) {
+export function PostComposerBar({
+  base = {},
+  placeholder = "What's happening in the markets?",
+}: {
+  base?: ComposerPrefill;
+  placeholder?: string;
+}) {
   const { openComposer, me } = useKaasu();
   return (
     <div className="panel p-3">
@@ -34,7 +49,13 @@ export function PostComposerBar({ base = {}, placeholder = "What's happening in 
       </div>
       <div className="mt-2.5 flex gap-1 overflow-x-auto scrollbar-none">
         {QUICK.map((q) => (
-          <Button key={q.label} variant="subtle" size="xs" onClick={() => openComposer({ ...base, ...q.prefill })} className="shrink-0">
+          <Button
+            key={q.label}
+            variant="subtle"
+            size="xs"
+            onClick={() => openComposer({ ...base, ...q.prefill })}
+            className="shrink-0"
+          >
             <q.icon /> {q.label}
           </Button>
         ))}

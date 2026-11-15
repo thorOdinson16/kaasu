@@ -2,7 +2,14 @@ import { AtSign, Bold, DollarSign, Italic, Link2, List, Quote } from "lucide-rea
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -24,12 +31,12 @@ export function MarkdownEditor({
 }: {
   value: string;
   onChange: (v: string) => void;
-  placeholder?: string;
-  rows?: number;
-  id?: string;
-  className?: string;
-  autoFocus?: boolean;
-  ariaLabel?: string;
+  placeholder?: string | undefined;
+  rows?: number | undefined;
+  id?: string | undefined;
+  className?: string | undefined;
+  autoFocus?: boolean | undefined;
+  ariaLabel?: string | undefined;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [mentionOpen, setMentionOpen] = useState(false);
@@ -70,12 +77,21 @@ export function MarkdownEditor({
   ];
 
   return (
-    <div className={cn("rounded-md border bg-surface/60 focus-within:border-primary/60", className)}>
+    <div
+      className={cn("rounded-md border bg-surface/60 focus-within:border-primary/60", className)}
+    >
       <div className="flex flex-wrap items-center gap-0.5 border-b px-1.5 py-1">
         {tools.map(({ f, icon: Icon, label }) => (
           <Tooltip key={f}>
             <TooltipTrigger asChild>
-              <Button type="button" variant="subtle" size="icon-sm" className="size-7" aria-label={label} onClick={() => fmt(f)}>
+              <Button
+                type="button"
+                variant="subtle"
+                size="icon-sm"
+                className="size-7"
+                aria-label={label}
+                onClick={() => fmt(f)}
+              >
                 <Icon />
               </Button>
             </TooltipTrigger>

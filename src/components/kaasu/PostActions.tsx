@@ -4,14 +4,27 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { copyLink } from "@/lib/links";
 import { useKaasu } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 import { ReportDialog } from "./ReportDialog";
 
-export function PostActions({ postId, comments, linkComments = true }: { postId: string; comments: number; linkComments?: boolean }) {
+export function PostActions({
+  postId,
+  comments,
+  linkComments = true,
+}: {
+  postId: string;
+  comments: number;
+  linkComments?: boolean;
+}) {
   const { state, toggleBookmark, hidePost } = useKaasu();
   const [reportOpen, setReportOpen] = useState(false);
   const saved = state.bookmarks.includes(postId);

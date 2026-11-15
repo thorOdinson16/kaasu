@@ -26,7 +26,9 @@ export function CommentComposer({
     if (body.length < 2) return;
     addComment(postId, parentId, body);
     setText("");
-    toast.success(parentId ? "Reply added" : "Comment added", { description: "Saved on this device (prototype)." });
+    toast.success(parentId ? "Reply added" : "Comment added", {
+      description: "Saved on this device (prototype).",
+    });
     onDone?.();
   };
   return (

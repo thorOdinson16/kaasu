@@ -15,10 +15,7 @@ export const FLAIRS = [
 export type Flair = (typeof FLAIRS)[number];
 
 export type BadgeName =
-  | "Active Contributor"
-  | "Research Contributor"
-  | "Community Moderator"
-  | "Helpful Explainer";
+  "Active Contributor" | "Research Contributor" | "Community Moderator" | "Helpful Explainer";
 
 export interface Disclosure {
   text: string;
@@ -101,7 +98,7 @@ export interface Instrument {
   region: "India" | "Global";
   price: number;
   changePct: number;
-  unit?: string;
+  unit?: string | undefined;
   community: string;
   tag: string;
   description: string;
@@ -130,12 +127,12 @@ export interface Post {
   votes: number;
   saves: number;
   createdAt: number;
-  newsId?: string;
-  research?: ResearchBody;
-  image?: string;
-  link?: string;
+  newsId?: string | undefined;
+  research?: ResearchBody | undefined;
+  image?: string | undefined;
+  link?: string | undefined;
   /** true when created on this device in the prototype */
-  local?: boolean;
+  local?: boolean | undefined;
 }
 
 export interface Comment {
@@ -146,7 +143,7 @@ export interface Comment {
   body: string;
   votes: number;
   createdAt: number;
-  local?: boolean;
+  local?: boolean | undefined;
 }
 
 export type NewsCategory =

@@ -154,7 +154,8 @@ export const companies: Company[] = [
     divYield: 0.5,
     high52: 1780.0,
     low52: 1330.0,
-    description: "A telecom operator with mobile, broadband and enterprise businesses across India and Africa.",
+    description:
+      "A telecom operator with mobile, broadband and enterprise businesses across India and Africa.",
     community: "indian-equities",
     quarterly: [
       { quarter: "Q1", revenue: 41.5, profit: 5.6 },
@@ -180,7 +181,8 @@ export const companies: Company[] = [
     divYield: 3.2,
     high52: 500.0,
     low52: 400.0,
-    description: "A diversified consumer company spanning FMCG, paperboards, agri-business and hotels.",
+    description:
+      "A diversified consumer company spanning FMCG, paperboards, agri-business and hotels.",
     community: "indian-equities",
     quarterly: [
       { quarter: "Q1", revenue: 18.2, profit: 5.0 },

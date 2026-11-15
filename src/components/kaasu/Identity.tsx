@@ -48,7 +48,10 @@ export function CommunityIcon({ slug, className }: { slug: string; className?: s
   return (
     <span
       style={hueStyle(c?.hue ?? 166)}
-      className={cn("tint inline-flex size-6 shrink-0 items-center justify-center rounded-md", className)}
+      className={cn(
+        "tint inline-flex size-6 shrink-0 items-center justify-center rounded-md",
+        className,
+      )}
     >
       <Icon className="size-[60%]" strokeWidth={2.2} />
     </span>
