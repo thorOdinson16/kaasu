@@ -10,33 +10,297 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as ActivityRouteImport } from './routes/activity'
+import { Route as BothSidesRouteImport } from './routes/both-sides'
+import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as GuidelinesRouteImport } from './routes/guidelines'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as ResearchRouteImport } from './routes/research'
+import { Route as SavedRouteImport } from './routes/saved'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as CommunitiesIndexRouteImport } from './routes/communities.index'
+import { Route as CommunitySlugRouteImport } from './routes/community.$slug'
+import { Route as DiscussionIdRouteImport } from './routes/discussion.$id'
+import { Route as MarketsIndexRouteImport } from './routes/markets.index'
+import { Route as MarketsIdRouteImport } from './routes/markets.$id'
+import { Route as NewsIndexRouteImport } from './routes/news.index'
+import { Route as NewsIdRouteImport } from './routes/news.$id'
+import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
+import { Route as StockSymbolRouteImport } from './routes/stock.$symbol'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActivityRoute = ActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BothSidesRoute = BothSidesRouteImport.update({
+  id: '/both-sides',
+  path: '/both-sides',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidelinesRoute = GuidelinesRouteImport.update({
+  id: '/guidelines',
+  path: '/guidelines',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResearchRoute = ResearchRouteImport.update({
+  id: '/research',
+  path: '/research',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunitiesIndexRoute = CommunitiesIndexRouteImport.update({
+  id: '/communities/',
+  path: '/communities/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunitySlugRoute = CommunitySlugRouteImport.update({
+  id: '/community/$slug',
+  path: '/community/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscussionIdRoute = DiscussionIdRouteImport.update({
+  id: '/discussion/$id',
+  path: '/discussion/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketsIndexRoute = MarketsIndexRouteImport.update({
+  id: '/markets/',
+  path: '/markets/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketsIdRoute = MarketsIdRouteImport.update({
+  id: '/markets/$id',
+  path: '/markets/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsIndexRoute = NewsIndexRouteImport.update({
+  id: '/news/',
+  path: '/news/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsIdRoute = NewsIdRouteImport.update({
+  id: '/news/$id',
+  path: '/news/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
+  id: '/profile/$username',
+  path: '/profile/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StockSymbolRoute = StockSymbolRouteImport.update({
+  id: '/stock/$symbol',
+  path: '/stock/$symbol',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/activity': typeof ActivityRoute
+  '/both-sides': typeof BothSidesRoute
+  '/discover': typeof DiscoverRoute
+  '/guidelines': typeof GuidelinesRoute
+  '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
+  '/research': typeof ResearchRoute
+  '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
+  '/signup': typeof SignupRoute
+  '/community/$slug': typeof CommunitySlugRoute
+  '/discussion/$id': typeof DiscussionIdRoute
+  '/markets/$id': typeof MarketsIdRoute
+  '/news/$id': typeof NewsIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
+  '/stock/$symbol': typeof StockSymbolRoute
+  '/communities/': typeof CommunitiesIndexRoute
+  '/markets/': typeof MarketsIndexRoute
+  '/news/': typeof NewsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/activity': typeof ActivityRoute
+  '/both-sides': typeof BothSidesRoute
+  '/discover': typeof DiscoverRoute
+  '/guidelines': typeof GuidelinesRoute
+  '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
+  '/research': typeof ResearchRoute
+  '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
+  '/signup': typeof SignupRoute
+  '/community/$slug': typeof CommunitySlugRoute
+  '/discussion/$id': typeof DiscussionIdRoute
+  '/markets/$id': typeof MarketsIdRoute
+  '/news/$id': typeof NewsIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
+  '/stock/$symbol': typeof StockSymbolRoute
+  '/communities': typeof CommunitiesIndexRoute
+  '/markets': typeof MarketsIndexRoute
+  '/news': typeof NewsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/activity': typeof ActivityRoute
+  '/both-sides': typeof BothSidesRoute
+  '/discover': typeof DiscoverRoute
+  '/guidelines': typeof GuidelinesRoute
+  '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
+  '/research': typeof ResearchRoute
+  '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
+  '/signup': typeof SignupRoute
+  '/community/$slug': typeof CommunitySlugRoute
+  '/discussion/$id': typeof DiscussionIdRoute
+  '/markets/$id': typeof MarketsIdRoute
+  '/news/$id': typeof NewsIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
+  '/stock/$symbol': typeof StockSymbolRoute
+  '/communities/': typeof CommunitiesIndexRoute
+  '/markets/': typeof MarketsIndexRoute
+  '/news/': typeof NewsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/activity'
+    | '/both-sides'
+    | '/discover'
+    | '/guidelines'
+    | '/login'
+    | '/pricing'
+    | '/research'
+    | '/saved'
+    | '/search'
+    | '/signup'
+    | '/community/$slug'
+    | '/discussion/$id'
+    | '/markets/$id'
+    | '/news/$id'
+    | '/profile/$username'
+    | '/stock/$symbol'
+    | '/communities/'
+    | '/markets/'
+    | '/news/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/activity'
+    | '/both-sides'
+    | '/discover'
+    | '/guidelines'
+    | '/login'
+    | '/pricing'
+    | '/research'
+    | '/saved'
+    | '/search'
+    | '/signup'
+    | '/community/$slug'
+    | '/discussion/$id'
+    | '/markets/$id'
+    | '/news/$id'
+    | '/profile/$username'
+    | '/stock/$symbol'
+    | '/communities'
+    | '/markets'
+    | '/news'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/activity'
+    | '/both-sides'
+    | '/discover'
+    | '/guidelines'
+    | '/login'
+    | '/pricing'
+    | '/research'
+    | '/saved'
+    | '/search'
+    | '/signup'
+    | '/community/$slug'
+    | '/discussion/$id'
+    | '/markets/$id'
+    | '/news/$id'
+    | '/profile/$username'
+    | '/stock/$symbol'
+    | '/communities/'
+    | '/markets/'
+    | '/news/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  ActivityRoute: typeof ActivityRoute
+  BothSidesRoute: typeof BothSidesRoute
+  DiscoverRoute: typeof DiscoverRoute
+  GuidelinesRoute: typeof GuidelinesRoute
+  LoginRoute: typeof LoginRoute
+  PricingRoute: typeof PricingRoute
+  ResearchRoute: typeof ResearchRoute
+  SavedRoute: typeof SavedRoute
+  SearchRoute: typeof SearchRoute
+  SignupRoute: typeof SignupRoute
+  CommunitySlugRoute: typeof CommunitySlugRoute
+  DiscussionIdRoute: typeof DiscussionIdRoute
+  MarketsIdRoute: typeof MarketsIdRoute
+  NewsIdRoute: typeof NewsIdRoute
+  ProfileUsernameRoute: typeof ProfileUsernameRoute
+  StockSymbolRoute: typeof StockSymbolRoute
+  CommunitiesIndexRoute: typeof CommunitiesIndexRoute
+  MarketsIndexRoute: typeof MarketsIndexRoute
+  NewsIndexRoute: typeof NewsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +312,171 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/activity': {
+      id: '/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof ActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/both-sides': {
+      id: '/both-sides'
+      path: '/both-sides'
+      fullPath: '/both-sides'
+      preLoaderRoute: typeof BothSidesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guidelines': {
+      id: '/guidelines'
+      path: '/guidelines'
+      fullPath: '/guidelines'
+      preLoaderRoute: typeof GuidelinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/research': {
+      id: '/research'
+      path: '/research'
+      fullPath: '/research'
+      preLoaderRoute: typeof ResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/communities/': {
+      id: '/communities/'
+      path: '/communities'
+      fullPath: '/communities/'
+      preLoaderRoute: typeof CommunitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community/$slug': {
+      id: '/community/$slug'
+      path: '/community/$slug'
+      fullPath: '/community/$slug'
+      preLoaderRoute: typeof CommunitySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discussion/$id': {
+      id: '/discussion/$id'
+      path: '/discussion/$id'
+      fullPath: '/discussion/$id'
+      preLoaderRoute: typeof DiscussionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/markets/': {
+      id: '/markets/'
+      path: '/markets'
+      fullPath: '/markets/'
+      preLoaderRoute: typeof MarketsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/markets/$id': {
+      id: '/markets/$id'
+      path: '/markets/$id'
+      fullPath: '/markets/$id'
+      preLoaderRoute: typeof MarketsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news/': {
+      id: '/news/'
+      path: '/news'
+      fullPath: '/news/'
+      preLoaderRoute: typeof NewsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news/$id': {
+      id: '/news/$id'
+      path: '/news/$id'
+      fullPath: '/news/$id'
+      preLoaderRoute: typeof NewsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/$username': {
+      id: '/profile/$username'
+      path: '/profile/$username'
+      fullPath: '/profile/$username'
+      preLoaderRoute: typeof ProfileUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stock/$symbol': {
+      id: '/stock/$symbol'
+      path: '/stock/$symbol'
+      fullPath: '/stock/$symbol'
+      preLoaderRoute: typeof StockSymbolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  ActivityRoute: ActivityRoute,
+  BothSidesRoute: BothSidesRoute,
+  DiscoverRoute: DiscoverRoute,
+  GuidelinesRoute: GuidelinesRoute,
+  LoginRoute: LoginRoute,
+  PricingRoute: PricingRoute,
+  ResearchRoute: ResearchRoute,
+  SavedRoute: SavedRoute,
+  SearchRoute: SearchRoute,
+  SignupRoute: SignupRoute,
+  CommunitySlugRoute: CommunitySlugRoute,
+  DiscussionIdRoute: DiscussionIdRoute,
+  MarketsIdRoute: MarketsIdRoute,
+  NewsIdRoute: NewsIdRoute,
+  ProfileUsernameRoute: ProfileUsernameRoute,
+  StockSymbolRoute: StockSymbolRoute,
+  CommunitiesIndexRoute: CommunitiesIndexRoute,
+  MarketsIndexRoute: MarketsIndexRoute,
+  NewsIndexRoute: NewsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
