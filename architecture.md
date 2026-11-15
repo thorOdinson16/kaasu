@@ -151,7 +151,7 @@ Never sacrifice the discussion experience for financial dashboards.
 
 - Include community guidelines, interest disclosures, sponsored labels, reporting, moderation workflows, risk disclosures, source attribution and clear UGC labelling.
 - No personalised buy/sell advice, guaranteed-return claims, or implying popular opinion is correct. Don't present unverified contributors as financial professionals.
-- Market data must come from licensed sources. The prototype uses Yahoo Finance's unofficial chart endpoint through server functions (`src/lib/quotes.functions.ts`, symbol map in `src/lib/quote-map.ts`). Replace it with a licensed provider before launch. Label live, delayed and sample data distinctly, and never scrape restricted exchange data.
+- Market data must come from licensed sources. The prototype uses Yahoo Finance's unofficial chart endpoint through server functions (`src/lib/quotes.functions.ts`, symbol map in `src/lib/quote-map.ts`). Fundamentals (`src/lib/fundamentals.functions.ts`) and headlines (`src/lib/news.functions.ts`) also come from Yahoo; headlines are attributed and link out, article text is never copied. Replace all three with licensed providers before launch. Label live, delayed and sample data distinctly, and never scrape restricted exchange data.
 - AI features: summaries are assistance, not truth. Cite sources, allow human review, and make no automated recommendations.
 - Prototype data is synthetic. Never expose personal data.
 

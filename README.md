@@ -15,7 +15,7 @@ Kaasu is a Reddit-style social network for financial markets. People discuss sto
 - **Both Sides of the Market:** bullish and bearish perspectives side by side.
 - **Search, profiles, notifications, saved posts and pricing.**
 
-> **Prototype:** posts, news, users and activity are synthetic demo data. Market prices and charts are delayed quotes from Yahoo Finance (unofficial, for prototyping only), falling back to labelled demo prices if the feed is unavailable. State is stored on-device, and nothing is published to a real network. Nothing here is investment advice.
+> **Prototype:** posts, news, users and activity are synthetic demo data. Market prices, charts, company fundamentals and headlines come from Yahoo Finance (unofficial, for prototyping only), falling back to labelled demo prices if the feed is unavailable. State is stored on-device, and nothing is published to a real network. Nothing here is investment advice.
 
 ## Tech stack
 
@@ -28,7 +28,7 @@ npm i
 npm run dev
 ```
 
-Other scripts: `npm run build`, `npm test`, `npm run lint`, `npm run format`.
+Other scripts: `npm run build`, `npm test`, `npm run test:e2e` (browser flow check; start the dev server first), `npm run lint`, `npm run format`.
 
 ## Project layout
 
