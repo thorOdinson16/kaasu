@@ -74,6 +74,8 @@ export interface Bootstrap {
   commentCounts: Record<string, number>;
   notifications: DemoNotification[];
   mine: MyState;
+  /** server time when the snapshot was taken */
+  now: number;
 }
 
 export interface Profile {

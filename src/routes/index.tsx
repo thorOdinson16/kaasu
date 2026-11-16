@@ -42,6 +42,7 @@ function Home() {
     joined: state.joined,
     followedCompanies: state.followedCompanies,
     followedUsers: state.followedUsers,
+    now: state.now,
   });
 
   return (

@@ -61,6 +61,8 @@ type State = MyState & {
   commentCounts: Record<string, number>;
   notifications: DemoNotification[];
   hasMorePosts: boolean;
+  /** server clock from the snapshot, so ranking renders the same order on server and browser */
+  now: number;
 };
 
 const fromBootstrap = (b: Bootstrap): State => ({
@@ -71,6 +73,7 @@ const fromBootstrap = (b: Bootstrap): State => ({
   commentCounts: b.commentCounts,
   notifications: b.notifications,
   hasMorePosts: b.hasMorePosts,
+  now: b.now,
 });
 
 export interface ComposerPrefill {

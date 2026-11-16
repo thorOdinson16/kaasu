@@ -35,6 +35,7 @@ function CommunityPage() {
     joined: state.joined,
     followedCompanies: state.followedCompanies,
     followedUsers: state.followedUsers,
+    now: state.now,
   };
   const mine = posts.filter((p) => p.community === c.slug);
   const list = sortPosts(mine, sort, ctx).filter((p) => flair === "All" || p.flair === flair);

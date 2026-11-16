@@ -79,6 +79,7 @@ function Company() {
     joined: state.joined,
     followedCompanies: state.followedCompanies,
     followedUsers: state.followedUsers,
+    now: state.now,
   };
   const has = (p: (typeof mine)[number], word: string) =>
     p.tags.some((t) => t.toLowerCase().includes(word));

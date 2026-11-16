@@ -25,6 +25,7 @@ function Discover() {
     joined: state.joined,
     followedCompanies: state.followedCompanies,
     followedUsers: state.followedUsers,
+    now: state.now,
   };
   const trending = sortPosts(posts, "Hot", ctx).slice(0, 5);
   const research = sortPosts(posts.filter(isResearch), "Latest", ctx).slice(0, 3);

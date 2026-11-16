@@ -208,6 +208,7 @@ export async function bootstrap(me: Me): Promise<Bootstrap> {
   return {
     me,
     mine,
+    now: Date.now(),
     posts,
     hasMorePosts: (total.rows[0]?.n ?? 0) > posts.length,
     commentCounts: Object.fromEntries(counts.rows.map((r) => [r.post_id, r.n])),

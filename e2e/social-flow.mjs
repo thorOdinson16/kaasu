@@ -126,11 +126,13 @@ await t.step("a moderator can lock a thread and commenting stops for others", as
   await go(mod.page, `/discussion/${post2}`);
   await mod.page.getByRole("button", { name: "More options" }).first().click();
   await mod.page.getByRole("menuitem", { name: /Lock/ }).click();
+  await mod.page.getByText("Locked by a moderator").waitFor();
   await go(bob.page, `/discussion/${post2}`);
   await bob.page.getByText(/This discussion is locked/).waitFor();
   await go(mod.page, `/discussion/${post2}`);
   await mod.page.getByRole("button", { name: "More options" }).first().click();
   await mod.page.getByRole("menuitem", { name: /Unlock/ }).click();
+  await mod.page.getByText("Locked by a moderator").waitFor({ state: "detached" });
 });
 
 console.log("Profiles, blocking, search and paging");

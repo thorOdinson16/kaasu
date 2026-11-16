@@ -24,6 +24,7 @@ function Research() {
     joined: state.joined,
     followedCompanies: state.followedCompanies,
     followedUsers: state.followedUsers,
+    now: state.now,
   };
   const list = sortPosts(posts.filter(isResearch), "Latest", ctx).filter(
     (p) => f === "All" || p.flair === f,
