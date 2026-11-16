@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { CreatePostDialog } from "@/components/kaasu/CreatePostDialog";
@@ -20,6 +20,7 @@ import { SearchOverlay } from "@/components/kaasu/SearchOverlay";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getBootstrap } from "@/lib/api.functions";
+import { reportClientError, installGlobalErrorReporting } from "@/lib/report-error";
 import { KaasuProvider } from "@/lib/store";
 
 function NotFoundComponent() {
@@ -47,6 +48,9 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  useEffect(() => {
+    reportClientError(error, "error-boundary");
+  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -137,6 +141,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const initial = Route.useLoaderData();
+  useEffect(() => installGlobalErrorReporting(), []);
 
   return (
     <QueryClientProvider client={queryClient}>

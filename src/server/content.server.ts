@@ -314,3 +314,43 @@ export async function search(
     })),
   };
 }
+
+export interface PostMeta {
+  title: string;
+  description: string;
+  author: string;
+  community: string;
+  createdAt: number;
+  editedAt: number | null;
+}
+
+/** Public, session-free summary of a live (not removed) discussion, or null. */
+export async function postMeta(data: Input<typeof V.parseId>): Promise<PostMeta | null> {
+  const { rows } = await query<{
+    title: string;
+    body: string;
+    username: string;
+    community: string;
+    created_at: Date;
+    edited_at: Date | null;
+  }>(
+    `select p.title, p.body, u.username, p.community, p.created_at, p.edited_at
+       from posts p join users u on u.id = p.author_id
+      where p.id = $1 and p.removed_at is null`,
+    [data.id],
+  );
+  const r = rows[0];
+  if (!r) return null;
+  const plain = r.body
+    .replace(/\*\*|`|^>\s?|^- /gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return {
+    title: r.title,
+    description: plain.length > 157 ? `${plain.slice(0, 156)}…` : plain,
+    author: r.username,
+    community: r.community,
+    createdAt: r.created_at.getTime(),
+    editedAt: r.edited_at ? r.edited_at.getTime() : null,
+  };
+}

@@ -18,11 +18,16 @@ import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ModerationRouteImport } from './routes/moderation'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResearchRouteImport } from './routes/research'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ApiClientErrorRouteImport } from './routes/api.client-error'
 import { Route as CommunitiesIndexRouteImport } from './routes/communities.index'
 import { Route as CommunitySlugRouteImport } from './routes/community.$slug'
 import { Route as DiscussionIdRouteImport } from './routes/discussion.$id'
@@ -79,9 +84,19 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResearchRoute = ResearchRouteImport.update({
   id: '/research',
   path: '/research',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SavedRoute = SavedRouteImport.update({
@@ -102,6 +117,21 @@ const SettingsRoute = SettingsRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiClientErrorRoute = ApiClientErrorRouteImport.update({
+  id: '/api/client-error',
+  path: '/api/client-error',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunitiesIndexRoute = CommunitiesIndexRouteImport.update({
@@ -165,11 +195,16 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/moderation': typeof ModerationRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
+  '/api/client-error': typeof ApiClientErrorRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/discussion/$id': typeof DiscussionIdRoute
   '/markets/$id': typeof MarketsIdRoute
@@ -191,11 +226,16 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/moderation': typeof ModerationRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
+  '/api/client-error': typeof ApiClientErrorRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/discussion/$id': typeof DiscussionIdRoute
   '/markets/$id': typeof MarketsIdRoute
@@ -218,11 +258,16 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/moderation': typeof ModerationRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
+  '/api/client-error': typeof ApiClientErrorRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/discussion/$id': typeof DiscussionIdRoute
   '/markets/$id': typeof MarketsIdRoute
@@ -246,11 +291,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/moderation'
     | '/pricing'
+    | '/privacy'
     | '/research'
+    | '/robots.txt'
     | '/saved'
     | '/search'
     | '/settings'
     | '/signup'
+    | '/sitemap.xml'
+    | '/terms'
+    | '/api/client-error'
     | '/community/$slug'
     | '/discussion/$id'
     | '/markets/$id'
@@ -272,11 +322,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/moderation'
     | '/pricing'
+    | '/privacy'
     | '/research'
+    | '/robots.txt'
     | '/saved'
     | '/search'
     | '/settings'
     | '/signup'
+    | '/sitemap.xml'
+    | '/terms'
+    | '/api/client-error'
     | '/community/$slug'
     | '/discussion/$id'
     | '/markets/$id'
@@ -298,11 +353,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/moderation'
     | '/pricing'
+    | '/privacy'
     | '/research'
+    | '/robots.txt'
     | '/saved'
     | '/search'
     | '/settings'
     | '/signup'
+    | '/sitemap.xml'
+    | '/terms'
+    | '/api/client-error'
     | '/community/$slug'
     | '/discussion/$id'
     | '/markets/$id'
@@ -325,11 +385,16 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ModerationRoute: typeof ModerationRoute
   PricingRoute: typeof PricingRoute
+  PrivacyRoute: typeof PrivacyRoute
   ResearchRoute: typeof ResearchRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsRoute: typeof TermsRoute
+  ApiClientErrorRoute: typeof ApiClientErrorRoute
   CommunitySlugRoute: typeof CommunitySlugRoute
   DiscussionIdRoute: typeof DiscussionIdRoute
   MarketsIdRoute: typeof MarketsIdRoute
@@ -407,11 +472,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/research': {
       id: '/research'
       path: '/research'
       fullPath: '/research'
       preLoaderRoute: typeof ResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/saved': {
@@ -440,6 +519,27 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/client-error': {
+      id: '/api/client-error'
+      path: '/api/client-error'
+      fullPath: '/api/client-error'
+      preLoaderRoute: typeof ApiClientErrorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/communities/': {
@@ -525,11 +625,16 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ModerationRoute: ModerationRoute,
   PricingRoute: PricingRoute,
+  PrivacyRoute: PrivacyRoute,
   ResearchRoute: ResearchRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsRoute: TermsRoute,
+  ApiClientErrorRoute: ApiClientErrorRoute,
   CommunitySlugRoute: CommunitySlugRoute,
   DiscussionIdRoute: DiscussionIdRoute,
   MarketsIdRoute: MarketsIdRoute,

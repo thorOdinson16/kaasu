@@ -13,12 +13,47 @@ import { TagLink } from "@/components/kaasu/TagLink";
 import { VoteControl } from "@/components/kaasu/VoteControl";
 import { TrendingDiscussionsWidget } from "@/components/kaasu/Widgets";
 import { bothSidesFor } from "@/data/both-sides";
+import { getPostMeta } from "@/lib/api.functions";
 import { newsById } from "@/data/news";
 import { useKaasu } from "@/lib/store";
 import { timeAgo } from "@/lib/time";
 
 export const Route = createFileRoute("/discussion/$id")({
-  head: () => ({ meta: [{ title: "Discussion — Kaasu" }] }),
+  // Public facts for the page title and link previews; also rendered on the server for crawlers.
+  loader: ({ params }) => getPostMeta({ data: { id: params.id } }),
+  head: ({ loaderData }) =>
+    loaderData
+      ? {
+          meta: [
+            { title: `${loaderData.title} — Kaasu` },
+            { name: "description", content: loaderData.description },
+            { property: "og:title", content: loaderData.title },
+            { property: "og:description", content: loaderData.description },
+            { property: "og:type", content: "article" },
+            { property: "article:author", content: loaderData.author },
+            {
+              property: "article:published_time",
+              content: new Date(loaderData.createdAt).toISOString(),
+            },
+          ],
+          scripts: [
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "DiscussionForumPosting",
+                headline: loaderData.title,
+                articleBody: loaderData.description,
+                author: { "@type": "Person", name: loaderData.author },
+                datePublished: new Date(loaderData.createdAt).toISOString(),
+                ...(loaderData.editedAt
+                  ? { dateModified: new Date(loaderData.editedAt).toISOString() }
+                  : {}),
+              }).replace(/</g, "\u003c"),
+            },
+          ],
+        }
+      : { meta: [{ title: "Discussion — Kaasu" }] },
   component: Discussion,
 });
 

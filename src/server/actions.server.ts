@@ -8,7 +8,14 @@ import { notify } from "./notify.server";
 import type * as V from "./validate";
 
 export { gate };
-export { bootstrap, getComments, getUserComments, morePosts, search } from "./content.server";
+export {
+  bootstrap,
+  getComments,
+  getUserComments,
+  morePosts,
+  postMeta,
+  search,
+} from "./content.server";
 
 /*
  * Business logic, independent of HTTP and cookies: every function takes the acting user.

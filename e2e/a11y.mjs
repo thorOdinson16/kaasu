@@ -27,6 +27,8 @@ const PAGES = [
   "/pricing",
   "/about",
   "/guidelines",
+  "/terms",
+  "/privacy",
   "/login",
 ];
 

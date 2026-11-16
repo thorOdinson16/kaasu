@@ -14,7 +14,7 @@ import type { Me } from "@/lib/api-types";
 
 import { query } from "./db.server";
 import { rateLimit } from "./ratelimit.server";
-import { isHttps } from "./security";
+import { isBot, isHttps } from "./security";
 
 /*
  * Local demo sessions. Every visitor gets an anonymous guest user (like Supabase anonymous
@@ -106,4 +106,21 @@ async function createGuest(): Promise<Me> {
 /** The signed-in user, or a freshly created guest with a new session cookie. */
 export async function requireUser(): Promise<Me> {
   return (await currentUser()) ?? (await createGuest());
+}
+
+/** Stands in for a crawler: no row in the database, no cookie, nothing to read or write. */
+export const ANONYMOUS: Me = {
+  id: "00000000-0000-0000-0000-000000000000",
+  username: "visitor",
+  displayName: "Visitor",
+  isGuest: true,
+  isModerator: false,
+};
+
+/** Who is viewing a page: the session user, a fresh guest, or a read-only stand-in for bots. */
+export async function viewerForPage(): Promise<Me> {
+  const existing = await currentUser();
+  if (existing) return existing;
+  if (isBot(getRequestHeader("user-agent"))) return ANONYMOUS;
+  return createGuest();
 }

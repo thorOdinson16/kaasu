@@ -46,6 +46,8 @@ export function Footer() {
           links={[
             ["Community guidelines", "/guidelines"],
             ["Disclosures & risk", "/guidelines"],
+            ["Terms of Service", "/terms"],
+            ["Privacy Policy", "/privacy"],
           ]}
         />
       </div>
@@ -71,6 +73,8 @@ function FooterCol({
       | "/pricing"
       | "/about"
       | "/guidelines"
+      | "/terms"
+      | "/privacy"
     ),
   ][];
 }) {

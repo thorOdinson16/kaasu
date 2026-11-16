@@ -423,6 +423,22 @@ describe.skipIf(!hasDb)("search, windows and paging", () => {
     expect(byCompany.posts.every((p) => p.companies.includes("RELIANCE"))).toBe(true);
   });
 
+  it("exposes public post metadata without a session, but not for removed posts", async () => {
+    const a = await makeUser();
+    const p = post({
+      title: "A meta test title about markets",
+      body: "**Bold** words\n\nand a second line.",
+    });
+    await A.createPost(a, p);
+    const meta = (await A.postMeta(V.parseId({ id: p.id })))!;
+    expect(meta.title).toBe("A meta test title about markets");
+    expect(meta.description).toBe("Bold words and a second line.");
+    expect(meta.author).toBe(a.username);
+    await S.deleteOwn(a, V.parseDeleteOwn({ kind: "post", id: p.id }));
+    expect(await A.postMeta(V.parseId({ id: p.id }))).toBeNull();
+    expect(await A.postMeta(V.parseId({ id: "does-not-exist" }))).toBeNull();
+  });
+
   it("always includes a user's own old posts in the bootstrap window", async () => {
     const a = await makeUser();
     const p = post();

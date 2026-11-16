@@ -248,6 +248,8 @@ const ROUTES = [
   "/pricing",
   "/about",
   "/guidelines",
+  "/terms",
+  "/privacy",
   "/login",
   "/signup",
 ];
@@ -267,6 +269,36 @@ for (const r of ROUTES) {
     expect(newErrors.length === 0, newErrors[0] ?? "");
   });
 }
+await step("robots.txt hides private pages and links the sitemap", async () => {
+  const body = await (await page.request.get(BASE + "/robots.txt")).text();
+  expect(
+    body.includes("Disallow: /moderation") && body.includes("Sitemap:"),
+    "unexpected robots.txt",
+  );
+});
+await step("sitemap.xml lists pages and discussions", async () => {
+  const res = await page.request.get(BASE + "/sitemap.xml");
+  expect(res.status() === 200, `sitemap returned ${res.status()}`);
+  const body = await res.text();
+  expect(
+    body.includes("/discussion/p1") && body.includes("/stock/RELIANCE"),
+    "sitemap is missing pages",
+  );
+});
+await step("a discussion's title and description are in the server-rendered HTML", async () => {
+  const html = await (await page.request.get(BASE + "/discussion/p2")).text();
+  expect(/<title>[^<]*biggest growth driver[^<]*<\/title>/i.test(html), "no post title in <title>");
+  expect(html.includes('property="og:description"'), "no og:description");
+  expect(html.includes("DiscussionForumPosting"), "no structured data");
+});
+await step("crawlers get a page without an anonymous account being created", async () => {
+  const res = await page.request.get(BASE + "/", { headers: { "user-agent": "Googlebot/2.1" } });
+  expect(res.status() === 200, `status ${res.status()}`);
+  expect(
+    !(res.headers()["set-cookie"] ?? "").includes("kaasu_session"),
+    "bot received a session cookie",
+  );
+});
 await step("unknown route shows the 404 page", async () => {
   await go("/nope");
   expect(/404|not found/i.test(await page.locator("body").innerText()), "no 404 content");

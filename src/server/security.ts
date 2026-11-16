@@ -63,3 +63,13 @@ export function withSecurityHeaders(
     headers,
   });
 }
+
+/**
+ * Crawlers and link-preview fetchers. They get a read-only view without a database session, so
+ * indexing the site doesn't create an anonymous account per visit. ("Headless" is deliberately
+ * not matched: automated test browsers should behave like real visitors.)
+ */
+const BOT_RE =
+  /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse|pingdom|uptimerobot|curl|wget/i;
+export const isBot = (userAgent: string | null | undefined): boolean =>
+  !!userAgent && BOT_RE.test(userAgent);

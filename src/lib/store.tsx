@@ -37,6 +37,7 @@ import {
   upsertDraft,
 } from "@/lib/api.functions";
 import type { Bootstrap, Draft, Me, MyState } from "@/lib/api-types";
+import { track } from "@/lib/analytics";
 import type { Comment, DemoNotification, Flair, Post, ResearchBody } from "@/lib/types";
 
 /*
@@ -234,6 +235,7 @@ function useKaasuValue(initial: Bootstrap) {
         };
         setState((s) => ({ ...s, posts: [post, ...s.posts] }));
         run(createPost({ data: { ...input, id: post.id } }));
+        track("post_created", { community: input.community, research: !!input.research });
         return post;
       },
       addComment: (postId: string, parentId: string | null, body: string): Comment => {
@@ -253,6 +255,7 @@ function useKaasuValue(initial: Bootstrap) {
           commentCounts: { ...s.commentCounts, [postId]: (s.commentCounts[postId] ?? 0) + 1 },
         }));
         run(createComment({ data: { id: c.id, postId, parentId, body } }));
+        track("comment_created", { reply: parentId !== null });
         return c;
       },
       /** Fetches a discussion's thread (once per visit) and merges it into the store. */
@@ -354,6 +357,7 @@ function useKaasuValue(initial: Bootstrap) {
       /** Picks a demo name. Rejects (with the server's message) if the name isn't allowed. */
       signIn: async (username: string) => {
         await signInAs({ data: { username } });
+        track("signed_in");
         await router.invalidate();
       },
       signOut: async () => {

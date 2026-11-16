@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import * as actions from "@/server/actions.server";
 import * as moderation from "@/server/moderation.server";
 import * as social from "@/server/social.server";
-import { endSession, requireUser, startSession } from "@/server/auth.server";
+import { endSession, requireUser, startSession, viewerForPage } from "@/server/auth.server";
 import { guard } from "@/server/errors";
 import * as V from "@/server/validate";
 
@@ -15,7 +15,7 @@ import type { Bootstrap } from "./api-types";
  */
 
 export const getBootstrap = createServerFn({ method: "GET" }).handler((): Promise<Bootstrap> =>
-  guard(async () => actions.bootstrap(await requireUser())),
+  guard(async () => actions.bootstrap(await viewerForPage())),
 );
 
 export const castVote = createServerFn({ method: "POST" })
@@ -174,3 +174,8 @@ export const removeAvatar = createServerFn({ method: "POST" }).handler(() =>
 export const downloadMyData = createServerFn({ method: "GET" }).handler(() =>
   guard(async () => social.exportMyData(await requireUser())),
 );
+
+/** Public facts about a discussion for page titles and link previews. No session needed. */
+export const getPostMeta = createServerFn({ method: "GET" })
+  .inputValidator(V.parseId)
+  .handler(({ data }) => guard(async () => actions.postMeta(data)));
