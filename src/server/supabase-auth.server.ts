@@ -158,15 +158,29 @@ export async function signUp(data: ReturnType<typeof V.parseSignUp>) {
   return { needsConfirmation: true as const };
 }
 
-export async function signInWithEmail(data: ReturnType<typeof V.parseSignInEmail>) {
+export async function signInWithEmail(data: ReturnType<typeof V.parseLogin>) {
   const ip = getRequestIP({ xForwardedFor: true }) ?? "unknown";
   await rateLimit(`ip:${ip}`, "signin");
-  const { error } = await client().auth.signInWithPassword(data);
+
+  let email = data.identifier;
+  if (!email.includes("@")) {
+    // A username: look up the account's email. An unknown name is tried against a placeholder
+    // address instead, so the answer (and the time it takes) matches a wrong password and nobody
+    // can use this form to find out which usernames exist.
+    const found = await query<{ email: string }>(
+      `select a.email from auth.users a join users u on u.id = a.id
+        where lower(u.username) = lower($1) and a.email is not null`,
+      [email],
+    );
+    email = found.rows[0]?.email ?? "unknown-user@invalid.example";
+  }
+
+  const { error } = await client().auth.signInWithPassword({ email, password: data.password });
   if (error) {
     if (/not confirmed/i.test(error.message)) {
       throw new ActionError("Confirm your email first. Check your inbox for the link.", 403);
     }
-    throw new ActionError("Wrong email or password.", 401);
+    throw new ActionError("Wrong email, username or password.", 401);
   }
 }
 

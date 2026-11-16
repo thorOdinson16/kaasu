@@ -165,10 +165,12 @@ export const parseSignUp = (d: unknown) => {
   };
 };
 
-export const parseSignInEmail = (d: unknown) => ({
-  email: email(field(d, "email")),
-  password: password(field(d, "password"), 1),
-});
+/** Log in with an email address or a username, plus the password. */
+export const parseLogin = (d: unknown) => {
+  const raw = str(field(d, "identifier"), "email or username", 254, 1).trim();
+  const identifier = raw.includes("@") ? email(raw) : USERNAME_RE.test(raw) ? raw : bad("username");
+  return { identifier, password: password(field(d, "password"), 1) };
+};
 
 // ── moderation ───────────────────────────────────────────────────────────────────────────
 export const MOD_ACTIONS = ["remove", "restore", "lock", "unlock", "dismiss"] as const;

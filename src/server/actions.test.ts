@@ -79,11 +79,19 @@ describe("validators", () => {
     }
     expect(() => V.parseSignUp({ ...ok, username: "guest-abc123" })).toThrow(ActionError);
     expect(() => V.parseSignUp({ ...ok, password: "x".repeat(73) })).toThrow(ActionError);
-    expect(V.parseSignInEmail({ email: "A@b.co", password: "x" })).toEqual({
-      email: "a@b.co",
+    // log in with an email address (normalised) or a username (kept as typed)
+    expect(V.parseLogin({ identifier: " A@b.co ", password: "x" })).toEqual({
+      identifier: "a@b.co",
       password: "x",
     });
-    expect(() => V.parseSignInEmail({ email: "A@b.co", password: "" })).toThrow(ActionError);
+    expect(V.parseLogin({ identifier: "GodOfThunder", password: "x" })).toEqual({
+      identifier: "GodOfThunder",
+      password: "x",
+    });
+    expect(() => V.parseLogin({ identifier: "A@b.co", password: "" })).toThrow(ActionError);
+    expect(() => V.parseLogin({ identifier: "a b", password: "x" })).toThrow(ActionError);
+    expect(() => V.parseLogin({ identifier: "not@valid", password: "x" })).toThrow(ActionError);
+    expect(() => V.parseLogin({ identifier: "", password: "x" })).toThrow(ActionError);
   });
   it("accepts the seeded short ids", () => {
     expect(V.parseId({ id: "p2" }).id).toBe("p2");

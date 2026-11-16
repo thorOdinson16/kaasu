@@ -101,13 +101,13 @@ function AccountForm({ mode }: { mode: "login" | "signup" }) {
           </div>
         )}
         <div className="space-y-1.5">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{signup ? "Email" : "Email or username"}</Label>
           <Input
             id="email"
-            type="email"
+            type={signup ? "email" : "text"}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
+            autoComplete={signup ? "email" : "username"}
             required
           />
         </div>

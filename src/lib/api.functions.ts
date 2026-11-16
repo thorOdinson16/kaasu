@@ -107,7 +107,7 @@ export const signUpEmail = createServerFn({ method: "POST" })
   );
 
 export const signInEmail = createServerFn({ method: "POST" })
-  .inputValidator(V.parseSignInEmail)
+  .inputValidator(V.parseLogin)
   .handler(({ data }) =>
     guard(async () => {
       needSupabase();

@@ -370,8 +370,9 @@ function useKaasuValue(initial: Bootstrap) {
         await signUpEmail({ data: { username, email, password } });
         track("signed_up");
       },
-      signInWithEmail: async (email: string, password: string) => {
-        await signInEmail({ data: { email, password } });
+      /** Log in with an email address or a username. */
+      signInWithEmail: async (identifier: string, password: string) => {
+        await signInEmail({ data: { identifier, password } });
         track("signed_in");
         await router.invalidate();
       },
