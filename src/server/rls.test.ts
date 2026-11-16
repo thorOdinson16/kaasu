@@ -75,6 +75,10 @@ describe.skipIf(!base)("row-level security policies", () => {
     const url = new URL(base!);
     url.pathname = `/${name}`;
     pool = new pg.Pool({ connectionString: url.toString(), max: 4 });
+    // Dropping the database at teardown can terminate a connection that is still closing; that
+    // is expected and must not surface as an unhandled error.
+    pool.on("error", () => {});
+    pool.on("connect", (client) => client.on("error", () => {}));
 
     const c = await pool.connect();
     try {
