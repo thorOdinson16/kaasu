@@ -9,7 +9,6 @@ import {
   setCookie,
 } from "@tanstack/react-start/server";
 
-import { DEFAULT_JOINED } from "@/data/communities";
 import type { Me } from "@/lib/api-types";
 
 import { query } from "./db.server";
@@ -99,11 +98,6 @@ async function createGuest(): Promise<Me> {
     );
     const row = rows[0];
     if (row) {
-      await query(
-        `insert into community_members (user_id, community)
-         select $1, unnest($2::text[]) on conflict do nothing`,
-        [row.id, DEFAULT_JOINED],
-      );
       await startSession(row.id);
       return toMe(row);
     }

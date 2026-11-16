@@ -123,6 +123,8 @@ await step("13. follow the company", async () => {
   await page.getByRole("button", { name: "Following" }).first().waitFor();
 });
 await step("14. open the Indian Markets community", async () => {
+  // Nobody is auto-joined, so there is no sidebar shortcut: go through the Communities page.
+  await go("/communities");
   await page.getByRole("link", { name: "Indian Markets" }).first().click();
   await page.waitForURL(/\/community\/indian-markets/);
 });
@@ -195,8 +197,27 @@ await step("bookmark then see it under Saved", async () => {
   expect(
     (await page.locator("article").count()) >= 1,
     "nothing in Saved: " +
-      (await page.locator("main").innerText()).replace(/s+/g, " ").slice(0, 400),
+      (await page.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 400),
   );
+});
+await step("a new visitor joins nothing by default and can pick communities", async () => {
+  const fresh = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await fresh.newPage();
+  try {
+    await p.goto(BASE + "/", { waitUntil: "load" });
+    await p.getByText("You haven't joined any communities yet.").first().waitFor();
+    await p.getByRole("link", { name: "Choose communities" }).click();
+    await p.waitForURL(/\/welcome/);
+    await p.getByText("Nothing chosen yet").waitFor();
+    const write = p.waitForResponse(
+      (r) => r.url().includes("_serverFn") && r.request().method() === "POST",
+    );
+    await p.getByRole("button", { name: "Join" }).first().click();
+    await write;
+    await p.getByText("1 joined").waitFor();
+  } finally {
+    await fresh.close();
+  }
 });
 await step("feed tab filters (Latest, Research)", async () => {
   await go("/?tab=research");

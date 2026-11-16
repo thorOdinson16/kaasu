@@ -189,17 +189,3 @@ export const communities: Community[] = [
 ];
 
 export const communityBySlug = (slug: string) => communities.find((c) => c.slug === slug);
-
-/** Communities a first-time visitor is joined to in the demo. */
-export const DEFAULT_JOINED = [
-  "indian-markets",
-  "stock-analysis",
-  "global-markets",
-  "banking-finance",
-  "ipo-discussions",
-  "commodities",
-  "macroeconomics",
-  "technology-stocks",
-  "cryptocurrency",
-  "forex",
-];

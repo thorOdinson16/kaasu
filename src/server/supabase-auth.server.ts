@@ -9,7 +9,6 @@ import {
   setCookie,
 } from "@tanstack/react-start/server";
 
-import { DEFAULT_JOINED } from "@/data/communities";
 import type { Me } from "@/lib/api-types";
 
 import { query } from "./db.server";
@@ -88,11 +87,6 @@ async function profileFor(id: string, isAnonymous: boolean): Promise<Me> {
       `insert into users (id, username, display_name, is_guest) values ($1, $2, $2, $3)
        on conflict do nothing`,
       [id, username, isAnonymous],
-    );
-    await query(
-      `insert into community_members (user_id, community)
-       select $1, unnest($2::text[]) on conflict do nothing`,
-      [id, DEFAULT_JOINED],
     );
     row = (await find()).rows[0];
   }

@@ -20,7 +20,7 @@ and checks every policy as the `anon` and `authenticated` roles.
 
 1. Create a Supabase project and note the connection string (use the pooled one for the server).
 2. Put the pooled connection string in `.env.local` as `SUPABASE_DB_URL` (keep `DATABASE_URL` pointing at your local database).
-3. Run `npm run db:supabase`. It applies `db/migrations/0001..0003`, then `db/supabase/0001_auth_profiles.sql` and `0002_rls.sql`, once each, with no demo seed. `npm run db:supabase -- --check` is read-only and reports what is applied plus any table without row-level security. It refuses any host that is not Supabase.
+3. Run `npm run db:supabase`. It applies `db/migrations/*`, then `db/supabase/0001_auth_profiles.sql`, `0002_rls.sql` and `0003_no_default_communities.sql` (new accounts join nothing; the `/welcome` picker is where they choose), once each, with no demo seed. `npm run db:supabase -- --check` is read-only and reports what is applied plus any table without row-level security. It refuses any host that is not Supabase.
 4. Set `DATABASE_URL` to the Supabase connection string.
 5. Replace `src/server/auth.server.ts`:
    - `currentUser()` reads the Supabase session (use `@supabase/ssr` with the TanStack request cookies);

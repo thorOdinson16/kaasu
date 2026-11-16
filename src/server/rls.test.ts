@@ -102,6 +102,7 @@ describe.skipIf(!base)("row-level security policies", () => {
       `);
       await c.query(SQL("0001_auth_profiles.sql"));
       await c.query(SQL("0002_rls.sql"));
+      await c.query(SQL("0003_no_default_communities.sql"));
       // Sign-ups go through the trigger that creates profiles.
       for (const [k, id] of Object.entries(ids)) {
         await c.query("insert into auth.users (id, raw_user_meta_data) values ($1, $2)", [
@@ -122,14 +123,14 @@ describe.skipIf(!base)("row-level security policies", () => {
     await admin?.end();
   });
 
-  it("creates a profile and default communities when someone signs up", async () => {
+  it("creates a profile, with no communities joined, when someone signs up", async () => {
     await as("service", async (q) => {
       const u = await q("select username, is_guest from users where id = $1", [ids.alice]);
       expect(u.rows[0]).toEqual({ username: "aliceuser", is_guest: false });
       const m = await q("select count(*)::int as n from community_members where user_id = $1", [
         ids.alice,
       ]);
-      expect(m.rows[0].n).toBe(10);
+      expect(m.rows[0].n).toBe(0); // people choose what they follow
       await q("insert into auth.users (id, is_anonymous) values ($1, true)", [randomUUID()]);
       const g = await q(
         "select count(*)::int as n from users where is_guest and username like 'guest-%'",

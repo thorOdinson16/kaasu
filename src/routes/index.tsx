@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { toast } from "sonner";
 
 import { AppLayout } from "@/components/kaasu/AppLayout";
+import { ChooseCommunitiesPrompt } from "@/components/kaasu/ChooseCommunitiesPrompt";
 import { DiscussionFeed } from "@/components/kaasu/DiscussionFeed";
 import { HomeRail } from "@/components/kaasu/HomeRail";
 import { PostComposerBar } from "@/components/kaasu/PostComposerBar";
@@ -35,14 +34,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  // The email confirmation link lands here as /?confirmed=1, already signed in.
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("confirmed") !== "1") return;
-    toast.success("Email confirmed. You're signed in.");
-    url.searchParams.delete("confirmed");
-    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-  }, []);
   const { tab: slug } = Route.useSearch();
   const tab = tabFromSlug(slug);
   const { posts, score, commentCount, state } = useKaasu();
@@ -65,6 +56,7 @@ function Home() {
           Explore ideas, opinions and conversations from across the financial world.
         </p>
       </div>
+      <ChooseCommunitiesPrompt />
       <PostComposerBar />
       <div className="sticky top-[5.5rem] z-20 -mx-1 mt-4 bg-background/95 px-1 py-2 backdrop-blur">
         <div className="flex gap-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Feed">

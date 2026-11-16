@@ -16,6 +16,7 @@ const PAGES = [
   "/markets",
   "/markets/gold",
   "/communities",
+  "/welcome",
   "/community/indian-markets",
   "/news",
   "/news/n1",
