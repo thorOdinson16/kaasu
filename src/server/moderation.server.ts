@@ -62,7 +62,7 @@ export async function listQueue(me: Me): Promise<QueueItem[]> {
 /** Applies a moderator action to a post or comment and settles its open reports. */
 export async function moderate(me: Me, data: Input<typeof V.parseModerate>) {
   requireModerator(me);
-  gate(me, "misc");
+  await gate(me, "misc");
   const table = data.kind === "post" ? "posts" : "comments";
   const owner = await query<{ author_id: string; post_id: string }>(
     `select author_id, ${data.kind === "post" ? "id" : "post_id"} as post_id from ${table} where id = $1`,

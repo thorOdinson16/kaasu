@@ -9,7 +9,7 @@ export const Route = createFileRoute("/api/client-error")({
         const { rateLimit } = await import("@/server/ratelimit.server");
         const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
         try {
-          rateLimit(`ip:${ip}`, "clienterror");
+          await rateLimit(`ip:${ip}`, "clienterror");
         } catch {
           return new Response(null, { status: 429 });
         }

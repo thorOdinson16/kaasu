@@ -26,7 +26,7 @@ const clip = (s: string, n = 60) => (s.length > n ? `${s.slice(0, n - 1)}…` : 
 
 // ── votes, saves, follows, joins ─────────────────────────────────────────────────────────
 export async function castVote(me: Me, data: Input<typeof V.parseVote>) {
-  gate(me, "vote");
+  await gate(me, "vote");
   const [table, col] =
     data.kind === "post" ? ["post_votes", "post_id"] : ["comment_votes", "comment_id"];
   const cur = await query<{ value: number }>(
@@ -95,7 +95,7 @@ const toggleRow = async (
 };
 
 export async function toggleBookmark(me: Me, data: Input<typeof V.parseId>) {
-  gate(me, "misc");
+  await gate(me, "misc");
   try {
     await toggleRow("bookmarks", "user_id", "post_id", me.id, data.id);
   } catch (e) {
@@ -106,17 +106,17 @@ export async function toggleBookmark(me: Me, data: Input<typeof V.parseId>) {
 }
 
 export async function toggleJoin(me: Me, data: Input<typeof V.parseJoin>) {
-  gate(me, "follow");
+  await gate(me, "follow");
   await toggleRow("community_members", "user_id", "community", me.id, data.slug);
 }
 
 export async function toggleFollowCompany(me: Me, data: Input<typeof V.parseFollowCompany>) {
-  gate(me, "follow");
+  await gate(me, "follow");
   await toggleRow("company_follows", "user_id", "symbol", me.id, data.symbol);
 }
 
 export async function toggleFollowUser(me: Me, data: Input<typeof V.parseUsername>) {
-  gate(me, "follow");
+  await gate(me, "follow");
   const target = await query<{ id: string }>(
     "select id from users where lower(username) = lower($1)",
     [data.username],
@@ -142,7 +142,7 @@ export async function toggleFollowUser(me: Me, data: Input<typeof V.parseUsernam
 }
 
 export async function hidePost(me: Me, data: Input<typeof V.parseId>) {
-  gate(me, "misc");
+  await gate(me, "misc");
   await query(
     `insert into hidden_posts (user_id, post_id) select $1, id from posts where id = $2
      on conflict do nothing`,
@@ -152,7 +152,7 @@ export async function hidePost(me: Me, data: Input<typeof V.parseId>) {
 
 // ── posts and comments ───────────────────────────────────────────────────────────────────
 export async function createPost(me: Me, data: Input<typeof V.parseCreatePost>) {
-  gate(me, "post");
+  await gate(me, "post");
   try {
     await query(
       `insert into posts (id, author_id, community, flair, title, body, tags, companies,
@@ -212,7 +212,7 @@ async function notifyFollowers(me: Me, post: Input<typeof V.parseCreatePost>) {
 }
 
 export async function createComment(me: Me, data: Input<typeof V.parseCreateComment>) {
-  gate(me, "comment");
+  await gate(me, "comment");
   const post = await query<{ locked: boolean; removed_at: Date | null }>(
     "select locked, removed_at from posts where id = $1",
     [data.postId],
@@ -274,7 +274,7 @@ async function notifyComment(me: Me, c: Input<typeof V.parseCreateComment>) {
 
 // ── drafts, notifications, reports, waitlist ─────────────────────────────────────────────
 export async function upsertDraft(me: Me, data: Input<typeof V.parseDraft>) {
-  gate(me, "misc");
+  await gate(me, "misc");
   await query(
     `insert into drafts (id, user_id, data) values ($1, $2, $3)
      on conflict (id) do update set data = excluded.data, saved_at = now()
@@ -296,7 +296,7 @@ export async function readNotifications(me: Me, data: Input<typeof V.parseIds>) 
 }
 
 export async function fileReport(me: Me, data: Input<typeof V.parseReport>) {
-  gate(me, "report");
+  await gate(me, "report");
   const found = await query<{ kind: "post" | "comment" }>(
     `select 'post' as kind from posts where id = $1
      union all select 'comment' from comments where id = $1 limit 1`,
@@ -315,7 +315,7 @@ export async function fileReport(me: Me, data: Input<typeof V.parseReport>) {
 }
 
 export async function joinPlanWaitlist(me: Me, data: Input<typeof V.parseWaitlist>) {
-  gate(me, "misc");
+  await gate(me, "misc");
   await query("insert into waitlist (user_id, plan) values ($1, $2) on conflict do nothing", [
     me.id,
     data.plan,
@@ -327,7 +327,7 @@ export type SignInOutcome =
   { kind: "renamed" } | { kind: "same" } | { kind: "switch"; userId: string };
 
 export async function signIn(me: Me, data: Input<typeof V.parseSignIn>): Promise<SignInOutcome> {
-  gate(me, "signin");
+  await gate(me, "signin");
   const found = await query<{ id: string; is_seed: boolean; is_guest: boolean }>(
     "select id, is_seed, is_guest from users where lower(username) = lower($1)",
     [data.username],

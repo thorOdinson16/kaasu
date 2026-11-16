@@ -3,7 +3,6 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import * as A from "./actions.server";
 import { ActionError } from "./errors";
-import { resetRateLimits } from "./ratelimit.server";
 import { makeUser, uniq, connectTestDatabase } from "./testing";
 import * as V from "./validate";
 
@@ -62,9 +61,6 @@ describe("validators", () => {
 });
 
 describe.skipIf(!hasDb)("actions (database)", () => {
-  beforeAll(() => resetRateLimits());
-  beforeEach(() => resetRateLimits());
-
   it("bootstraps the seeded content with an empty personal state", async () => {
     const me = await makeUser({ guest: true });
     const b = await A.bootstrap(me);

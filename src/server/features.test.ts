@@ -6,7 +6,6 @@ import type { Me } from "@/lib/api-types";
 import * as A from "./actions.server";
 import { ActionError } from "./errors";
 import * as M from "./moderation.server";
-import { resetRateLimits } from "./ratelimit.server";
 import * as S from "./social.server";
 import { connectTestDatabase, makeUser, uniq } from "./testing";
 import * as V from "./validate";
@@ -39,8 +38,6 @@ const rejects = async (p: Promise<unknown>, status: number) => {
 };
 
 describe.skipIf(!hasDb)("notifications", () => {
-  beforeEach(() => resetRateLimits());
-
   it("tells a post's author about comments and a comment's author about replies", async () => {
     const author = await makeUser();
     const fan = await makeUser();
@@ -125,8 +122,6 @@ describe.skipIf(!hasDb)("notifications", () => {
 });
 
 describe.skipIf(!hasDb)("moderation", () => {
-  beforeEach(() => resetRateLimits());
-
   it("is moderators only", async () => {
     const user = await makeUser();
     await rejects(M.listQueue(user), 403);
@@ -235,8 +230,6 @@ describe.skipIf(!hasDb)("moderation", () => {
 });
 
 describe.skipIf(!hasDb)("own content, blocking and profiles", () => {
-  beforeEach(() => resetRateLimits());
-
   it("lets authors edit and delete only their own posts and comments", async () => {
     const a = await makeUser();
     const b = await makeUser();
@@ -358,8 +351,6 @@ describe.skipIf(!hasDb)("own content, blocking and profiles", () => {
 });
 
 describe.skipIf(!hasDb)("search, windows and paging", () => {
-  beforeEach(() => resetRateLimits());
-
   it("finds discussions by full text, including prefixes, and ranks title matches", async () => {
     const a = await makeUser();
     const hit = await A.search(a, V.parseSearchQuery({ q: "reliance growth" }));

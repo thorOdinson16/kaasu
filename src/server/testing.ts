@@ -19,13 +19,16 @@ let n = 0;
 export const uniq = (p: string) =>
   `${p}${Date.now().toString(36)}${(n++).toString(36)}${randomBytes(2).toString("hex")}`;
 
-/** Inserts a fresh non-seed user (optionally a moderator) and returns it as a Me. */
-export async function makeUser(opts: { moderator?: boolean; guest?: boolean } = {}): Promise<Me> {
+/** Inserts a non-seed user (aged three days, so new-account limits do not apply unless `fresh`). */
+export async function makeUser(
+  opts: { moderator?: boolean; guest?: boolean; fresh?: boolean } = {},
+): Promise<Me> {
   const { query } = await import("./db.server");
   const username = uniq("t").slice(0, 20);
   const r = await query<{ id: string }>(
-    `insert into users (username, display_name, is_guest) values ($1, $1, $2) returning id`,
-    [username, opts.guest ?? false],
+    `insert into users (username, display_name, is_guest, created_at)
+     values ($1, $1, $2, case when $3 then now() else now() - interval '3 days' end) returning id`,
+    [username, opts.guest ?? false, opts.fresh ?? false],
   );
   const id = r.rows[0]!.id;
   if (opts.moderator) await query("update users set is_moderator = true where id = $1", [id]);

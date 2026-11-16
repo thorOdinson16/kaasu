@@ -74,13 +74,13 @@ export async function endSession() {
 }
 
 /** One address can't mint unlimited anonymous accounts. */
-function limitGuestCreation() {
+async function limitGuestCreation() {
   const ip = getRequestIP({ xForwardedFor: true }) ?? "unknown";
-  rateLimit(`ip:${ip}`, "guest");
+  await rateLimit(`ip:${ip}`, "guest");
 }
 
 async function createGuest(): Promise<Me> {
-  limitGuestCreation();
+  await limitGuestCreation();
   for (let attempt = 0; attempt < 5; attempt++) {
     const username = `guest-${randomBytes(3).toString("hex")}`;
     const { rows } = await query<Row>(

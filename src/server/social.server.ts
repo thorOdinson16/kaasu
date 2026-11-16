@@ -10,7 +10,7 @@ import type * as V from "./validate";
 
 // ── own content ──────────────────────────────────────────────────────────────────────────
 export async function editPost(me: Me, data: Input<typeof V.parseEditPost>) {
-  gate(me, "edit");
+  await gate(me, "edit");
   const r = await query(
     `update posts set title = $3, body = $4, tags = $5, edited_at = now()
       where id = $1 and author_id = $2 and removed_at is null`,
@@ -20,7 +20,7 @@ export async function editPost(me: Me, data: Input<typeof V.parseEditPost>) {
 }
 
 export async function editComment(me: Me, data: Input<typeof V.parseEditComment>) {
-  gate(me, "edit");
+  await gate(me, "edit");
   const r = await query(
     `update comments set body = $3, edited_at = now()
       where id = $1 and author_id = $2 and removed_at is null`,
@@ -31,7 +31,7 @@ export async function editComment(me: Me, data: Input<typeof V.parseEditComment>
 
 /** Authors can remove their own posts and comments; threads keep a "[removed]" placeholder. */
 export async function deleteOwn(me: Me, data: Input<typeof V.parseDeleteOwn>) {
-  gate(me, "edit");
+  await gate(me, "edit");
   const table = data.kind === "post" ? "posts" : "comments";
   const r = await query(
     `update ${table} set removed_at = now(), removed_by = $2
@@ -43,7 +43,7 @@ export async function deleteOwn(me: Me, data: Input<typeof V.parseDeleteOwn>) {
 
 // ── blocking and muting ──────────────────────────────────────────────────────────────────
 export async function setBlock(me: Me, data: Input<typeof V.parseBlock>) {
-  gate(me, "follow");
+  await gate(me, "follow");
   const found = await query<{ id: string }>(
     "select id from users where lower(username) = lower($1)",
     [data.username],
@@ -160,7 +160,7 @@ export async function getSettings(me: Me): Promise<Settings> {
 }
 
 export async function updateProfile(me: Me, data: Input<typeof V.parseProfile>) {
-  gate(me, "edit");
+  await gate(me, "edit");
   await query(
     `update users set display_name = $2, bio = $3, interests = $4, disclosures = $5 where id = $1`,
     [me.id, data.displayName, data.bio, data.interests, JSON.stringify(data.disclosures)],
@@ -168,7 +168,7 @@ export async function updateProfile(me: Me, data: Input<typeof V.parseProfile>) 
 }
 
 export async function setNotifyPrefs(me: Me, data: Input<typeof V.parseNotifyPrefs>) {
-  gate(me, "misc");
+  await gate(me, "misc");
   await query("update users set notify_prefs = $2 where id = $1", [
     me.id,
     JSON.stringify(data.prefs),
@@ -178,7 +178,7 @@ export async function setNotifyPrefs(me: Me, data: Input<typeof V.parseNotifyPre
 const MAX_AVATAR_BYTES = 150_000;
 
 export async function setAvatar(me: Me, data: Input<typeof V.parseAvatar>) {
-  gate(me, "edit");
+  await gate(me, "edit");
   const bytes = Buffer.from(data.base64, "base64");
   if (bytes.length === 0 || bytes.length > MAX_AVATAR_BYTES)
     throw new ActionError("Pick an image under 150 KB.", 400);
@@ -190,7 +190,7 @@ export async function setAvatar(me: Me, data: Input<typeof V.parseAvatar>) {
 }
 
 export async function clearAvatar(me: Me) {
-  gate(me, "edit");
+  await gate(me, "edit");
   await query("update users set avatar = null, avatar_type = null where id = $1", [me.id]);
 }
 
