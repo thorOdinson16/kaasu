@@ -10,7 +10,7 @@ import { LiveHeadlines } from "@/components/kaasu/LiveHeadlines";
 import { NotFoundPanel } from "@/components/kaasu/Page";
 import { PriceBadge } from "@/components/kaasu/PriceBadge";
 import { PostComposerBar } from "@/components/kaasu/PostComposerBar";
-import { StockChart } from "@/components/kaasu/StockChart";
+import { LazyStockChart as StockChart } from "@/components/kaasu/LazyStockChart";
 import { JoinButton, NewsWidget } from "@/components/kaasu/Widgets";
 import { bothSidesFor } from "@/data/both-sides";
 import { communityBySlug } from "@/data/communities";

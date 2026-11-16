@@ -13,7 +13,7 @@ import { LiveHeadlines } from "@/components/kaasu/LiveHeadlines";
 import { NewsCard } from "@/components/kaasu/NewsCard";
 import { NotFoundPanel } from "@/components/kaasu/Page";
 import { PostComposerBar } from "@/components/kaasu/PostComposerBar";
-import { StockChart } from "@/components/kaasu/StockChart";
+import { LazyStockChart as StockChart } from "@/components/kaasu/LazyStockChart";
 import { NewsWidget } from "@/components/kaasu/Widgets";
 import { Button } from "@/components/ui/button";
 import { bothSidesFor } from "@/data/both-sides";
