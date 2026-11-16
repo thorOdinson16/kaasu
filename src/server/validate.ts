@@ -144,6 +144,32 @@ export const parseSignIn = (d: unknown) => {
   return { username };
 };
 
+// ── real accounts (Supabase Auth) ───────────────────────────────────────────────────────
+const EMAIL_RE = /^[^s@]+@[^s@]+.[^s@]{2,}$/;
+const email = (v: unknown) => {
+  const e = str(v, "email", 254, 3).trim().toLowerCase();
+  return EMAIL_RE.test(e) ? e : bad("email");
+};
+const password = (v: unknown, min: number) => {
+  const pw = str(v, "password", 72, min); // 72 bytes is bcrypt's limit
+  return pw.length >= min ? pw : bad("password");
+};
+
+export const parseSignUp = (d: unknown) => {
+  const username = str(field(d, "username"), "username", 24, 3).trim();
+  if (!USERNAME_RE.test(username) || /^guest-/i.test(username)) return bad("username");
+  return {
+    username,
+    email: email(field(d, "email")),
+    password: password(field(d, "password"), 8),
+  };
+};
+
+export const parseSignInEmail = (d: unknown) => ({
+  email: email(field(d, "email")),
+  password: password(field(d, "password"), 1),
+});
+
 // ── moderation ───────────────────────────────────────────────────────────────────────────
 export const MOD_ACTIONS = ["remove", "restore", "lock", "unlock", "dismiss"] as const;
 export type ModAction = (typeof MOD_ACTIONS)[number];

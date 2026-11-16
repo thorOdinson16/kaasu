@@ -11,6 +11,141 @@ import { Page } from "./Page";
 
 /** Demo-only sign in: picks a display name stored in the local database. There is no real account. */
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+  const { authMode } = useKaasu();
+  return authMode === "supabase" ? <AccountForm mode={mode} /> : <DemoForm mode={mode} />;
+}
+
+/** Real accounts: email and password, with a confirmation email on sign-up. */
+function AccountForm({ mode }: { mode: "login" | "signup" }) {
+  const { signUp, signInWithEmail } = useKaasu();
+  const navigate = useNavigate();
+  const signup = mode === "signup";
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const failed =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("confirm") === "failed";
+
+  if (sent) {
+    return (
+      <Page className="max-w-md">
+        <div className="panel space-y-3 p-6" role="status">
+          <h1 className="font-display text-xl font-bold">Check your inbox</h1>
+          <p className="text-sm text-muted-foreground">
+            We sent a confirmation link to <span className="text-foreground">{email}</span>. Open it
+            to finish creating your account, then log in.
+          </p>
+          <Link to="/login" className="text-sm text-info underline underline-offset-2">
+            Go to log in
+          </Link>
+        </div>
+      </Page>
+    );
+  }
+
+  return (
+    <Page className="max-w-md">
+      <form
+        className="panel space-y-4 p-6"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setError("");
+          setBusy(true);
+          try {
+            if (signup) {
+              await signUp(username.trim(), email.trim(), password);
+              setSent(true);
+            } else {
+              await signInWithEmail(email.trim(), password);
+              toast.success("Signed in");
+              void navigate({ to: "/", search: { tab: undefined } });
+            }
+          } catch (err) {
+            setError(err instanceof Error && err.message ? err.message : "Something went wrong.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div>
+          <h1 className="font-display text-xl font-bold">
+            {signup ? "Create your account" : "Log in"}
+          </h1>
+          {failed && !signup && (
+            <p className="mt-1 text-sm text-down" role="alert">
+              That confirmation link has expired or was already used. Log in, or sign up again.
+            </p>
+          )}
+          <p className="mt-1 text-sm text-muted-foreground">
+            Nothing on Kaasu is investment advice. We use your email only for your account.
+          </p>
+        </div>
+        {signup && (
+          <div className="space-y-1.5">
+            <Label htmlFor="username">Username</Label>
+            <Input
+              id="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="e.g. ValueHunter"
+              autoComplete="username"
+              required
+              minLength={3}
+              maxLength={24}
+            />
+          </div>
+        )}
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={signup ? "new-password" : "current-password"}
+            required
+            minLength={signup ? 8 : 1}
+          />
+          {signup && <p className="text-xs text-muted-foreground">At least 8 characters.</p>}
+        </div>
+        {error && (
+          <p className="text-sm text-down" role="alert">
+            {error}
+          </p>
+        )}
+        <Button type="submit" className="w-full" disabled={busy}>
+          {busy ? "Please wait…" : signup ? "Create account" : "Log in"}
+        </Button>
+        <p className="text-center text-xs text-muted-foreground">
+          {signup ? "Already have an account?" : "New here?"}{" "}
+          <Link
+            to={signup ? "/login" : "/signup"}
+            className="text-info underline underline-offset-2"
+          >
+            {signup ? "Log in" : "Sign up"}
+          </Link>
+        </p>
+      </form>
+    </Page>
+  );
+}
+
+function DemoForm({ mode }: { mode: "login" | "signup" }) {
   const { signIn } = useKaasu();
   const navigate = useNavigate();
   const [name, setName] = useState("");

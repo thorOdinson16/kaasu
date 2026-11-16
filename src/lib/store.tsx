@@ -29,7 +29,9 @@ import {
   resetMyData,
   setBlockState,
   signInAs,
+  signInEmail,
   signOutDemo,
+  signUpEmail,
   toggleBookmark as toggleBookmarkFn,
   toggleFollowCompany as toggleFollowCompanyFn,
   toggleFollowUser as toggleFollowUserFn,
@@ -363,6 +365,16 @@ function useKaasuValue(initial: Bootstrap) {
         track("signed_in");
         await router.invalidate();
       },
+      /** Real accounts: creates the account; a confirmation email is sent, nobody is signed in yet. */
+      signUp: async (username: string, email: string, password: string) => {
+        await signUpEmail({ data: { username, email, password } });
+        track("signed_up");
+      },
+      signInWithEmail: async (email: string, password: string) => {
+        await signInEmail({ data: { email, password } });
+        track("signed_in");
+        await router.invalidate();
+      },
       signOut: async () => {
         await signOutDemo();
         await router.invalidate();
@@ -383,6 +395,8 @@ function useKaasuValue(initial: Bootstrap) {
   return {
     state: { ...state, user },
     hydrated: true,
+    /** "supabase" when real email accounts are on; "local" for the demo name picker */
+    authMode: initial.authMode ?? ("local" as "local" | "supabase"),
     me: {
       username: me.username,
       displayName: me.displayName,

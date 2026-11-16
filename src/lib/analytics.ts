@@ -9,6 +9,7 @@
 
 export type AnalyticsEvent =
   | "signed_in"
+  | "signed_up"
   | "post_created"
   | "comment_created"
   | "search_used"

@@ -76,6 +76,8 @@ export interface Bootstrap {
   mine: MyState;
   /** server time when the snapshot was taken */
   now: number;
+  /** how people sign in on this deployment: the local demo picker or real email accounts */
+  authMode?: "local" | "supabase" | undefined;
 }
 
 export interface Profile {

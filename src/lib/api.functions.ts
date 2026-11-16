@@ -3,8 +3,15 @@ import { createServerFn } from "@tanstack/react-start";
 import * as actions from "@/server/actions.server";
 import * as moderation from "@/server/moderation.server";
 import * as social from "@/server/social.server";
-import { endSession, requireUser, startSession, viewerForPage } from "@/server/auth.server";
-import { guard } from "@/server/errors";
+import {
+  authMode,
+  endSession,
+  requireUser,
+  startSession,
+  viewerForPage,
+} from "@/server/auth.server";
+import * as supabaseAuth from "@/server/supabase-auth.server";
+import { ActionError, guard } from "@/server/errors";
 import * as V from "@/server/validate";
 
 import type { Bootstrap } from "./api-types";
@@ -15,7 +22,10 @@ import type { Bootstrap } from "./api-types";
  */
 
 export const getBootstrap = createServerFn({ method: "GET" }).handler((): Promise<Bootstrap> =>
-  guard(async () => actions.bootstrap(await viewerForPage())),
+  guard(async () => ({
+    ...(await actions.bootstrap(await viewerForPage())),
+    authMode: authMode(),
+  })),
 );
 
 export const castVote = createServerFn({ method: "POST" })
@@ -80,6 +90,28 @@ export const signInAs = createServerFn({ method: "POST" })
         await endSession();
         await startSession(outcome.userId);
       }
+    }),
+  );
+
+const needSupabase = () => {
+  if (authMode() !== "supabase") throw new ActionError("Email accounts are not enabled here.", 501);
+};
+
+export const signUpEmail = createServerFn({ method: "POST" })
+  .inputValidator(V.parseSignUp)
+  .handler(({ data }) =>
+    guard(async () => {
+      needSupabase();
+      return supabaseAuth.signUp(data);
+    }),
+  );
+
+export const signInEmail = createServerFn({ method: "POST" })
+  .inputValidator(V.parseSignInEmail)
+  .handler(({ data }) =>
+    guard(async () => {
+      needSupabase();
+      await supabaseAuth.signInWithEmail(data);
     }),
   );
 

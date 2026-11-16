@@ -38,6 +38,7 @@ import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as NewsIdRouteImport } from './routes/news.$id'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as StockSymbolRouteImport } from './routes/stock.$symbol'
+import { Route as ApiAuthCallbackRouteImport } from './routes/api.auth.callback'
 import { Route as ApiAvatarUsernameRouteImport } from './routes/api.avatar.$username'
 
 const IndexRoute = IndexRouteImport.update({
@@ -185,6 +186,11 @@ const StockSymbolRoute = StockSymbolRouteImport.update({
   path: '/stock/$symbol',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthCallbackRoute = ApiAuthCallbackRouteImport.update({
+  id: '/api/auth/callback',
+  path: '/api/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAvatarUsernameRoute = ApiAvatarUsernameRouteImport.update({
   id: '/api/avatar/$username',
   path: '/api/avatar/$username',
@@ -221,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/communities/': typeof CommunitiesIndexRoute
   '/markets/': typeof MarketsIndexRoute
   '/news/': typeof NewsIndexRoute
+  '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/avatar/$username': typeof ApiAvatarUsernameRoute
 }
 export interface FileRoutesByTo {
@@ -253,6 +260,7 @@ export interface FileRoutesByTo {
   '/communities': typeof CommunitiesIndexRoute
   '/markets': typeof MarketsIndexRoute
   '/news': typeof NewsIndexRoute
+  '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/avatar/$username': typeof ApiAvatarUsernameRoute
 }
 export interface FileRoutesById {
@@ -286,6 +294,7 @@ export interface FileRoutesById {
   '/communities/': typeof CommunitiesIndexRoute
   '/markets/': typeof MarketsIndexRoute
   '/news/': typeof NewsIndexRoute
+  '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/avatar/$username': typeof ApiAvatarUsernameRoute
 }
 export interface FileRouteTypes {
@@ -320,6 +329,7 @@ export interface FileRouteTypes {
     | '/communities/'
     | '/markets/'
     | '/news/'
+    | '/api/auth/callback'
     | '/api/avatar/$username'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -352,6 +362,7 @@ export interface FileRouteTypes {
     | '/communities'
     | '/markets'
     | '/news'
+    | '/api/auth/callback'
     | '/api/avatar/$username'
   id:
     | '__root__'
@@ -384,6 +395,7 @@ export interface FileRouteTypes {
     | '/communities/'
     | '/markets/'
     | '/news/'
+    | '/api/auth/callback'
     | '/api/avatar/$username'
   fileRoutesById: FileRoutesById
 }
@@ -417,6 +429,7 @@ export interface RootRouteChildren {
   CommunitiesIndexRoute: typeof CommunitiesIndexRoute
   MarketsIndexRoute: typeof MarketsIndexRoute
   NewsIndexRoute: typeof NewsIndexRoute
+  ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
   ApiAvatarUsernameRoute: typeof ApiAvatarUsernameRoute
 }
 
@@ -625,6 +638,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StockSymbolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/callback': {
+      id: '/api/auth/callback'
+      path: '/api/auth/callback'
+      fullPath: '/api/auth/callback'
+      preLoaderRoute: typeof ApiAuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/avatar/$username': {
       id: '/api/avatar/$username'
       path: '/api/avatar/$username'
@@ -665,6 +685,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommunitiesIndexRoute: CommunitiesIndexRoute,
   MarketsIndexRoute: MarketsIndexRoute,
   NewsIndexRoute: NewsIndexRoute,
+  ApiAuthCallbackRoute: ApiAuthCallbackRoute,
   ApiAvatarUsernameRoute: ApiAvatarUsernameRoute,
 }
 export const routeTree = rootRouteImport

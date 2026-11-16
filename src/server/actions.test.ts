@@ -55,6 +55,23 @@ describe("validators", () => {
     expect(() => V.parseSignIn({ username: "a b" })).toThrow(ActionError);
     expect(V.parseSignIn({ username: " ValueHunter " }).username).toBe("ValueHunter");
   });
+  it("validates sign-up and sign-in with email and password", () => {
+    const ok = { username: " ValueHunter ", email: " Me@Example.COM ", password: "longenough1" };
+    expect(V.parseSignUp(ok)).toEqual({
+      username: "ValueHunter",
+      email: "me@example.com",
+      password: "longenough1",
+    });
+    expect(() => V.parseSignUp({ ...ok, password: "short" })).toThrow(ActionError);
+    expect(() => V.parseSignUp({ ...ok, email: "not-an-email" })).toThrow(ActionError);
+    expect(() => V.parseSignUp({ ...ok, username: "guest-abc123" })).toThrow(ActionError);
+    expect(() => V.parseSignUp({ ...ok, password: "x".repeat(73) })).toThrow(ActionError);
+    expect(V.parseSignInEmail({ email: "A@b.co", password: "x" })).toEqual({
+      email: "a@b.co",
+      password: "x",
+    });
+    expect(() => V.parseSignInEmail({ email: "A@b.co", password: "" })).toThrow(ActionError);
+  });
   it("accepts the seeded short ids", () => {
     expect(V.parseId({ id: "p2" }).id).toBe("p2");
   });

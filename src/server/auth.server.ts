@@ -15,6 +15,11 @@ import type { Me } from "@/lib/api-types";
 import { query } from "./db.server";
 import { rateLimit } from "./ratelimit.server";
 import { isBot, isHttps } from "./security";
+import * as supabaseAuth from "./supabase-auth.server";
+
+/** AUTH_PROVIDER=supabase uses real accounts; anything else keeps the local demo sessions. */
+export const authMode = (): "local" | "supabase" =>
+  process.env["AUTH_PROVIDER"] === "supabase" ? "supabase" : "local";
 
 /*
  * Local demo sessions. Every visitor gets an anonymous guest user (like Supabase anonymous
@@ -45,6 +50,7 @@ const toMe = (r: Row): Me => ({
 });
 
 export async function currentUser(): Promise<Me | null> {
+  if (authMode() === "supabase") return supabaseAuth.currentUser();
   const token = getCookie(COOKIE);
   if (!token) return null;
   const { rows } = await query<Row>(
@@ -68,6 +74,7 @@ export async function startSession(userId: string) {
 }
 
 export async function endSession() {
+  if (authMode() === "supabase") return supabaseAuth.endSession();
   const token = getCookie(COOKIE);
   if (token) await query("delete from sessions where token_hash = $1", [hash(token)]);
   deleteCookie(COOKIE, { path: "/" });
@@ -80,6 +87,7 @@ async function limitGuestCreation() {
 }
 
 async function createGuest(): Promise<Me> {
+  if (authMode() === "supabase") return supabaseAuth.createGuest();
   await limitGuestCreation();
   for (let attempt = 0; attempt < 5; attempt++) {
     const username = `guest-${randomBytes(3).toString("hex")}`;
