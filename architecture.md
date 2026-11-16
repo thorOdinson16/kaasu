@@ -162,20 +162,7 @@ Never sacrifice the discussion experience for financial dashboards.
 - AI features: summaries are assistance, not truth. Cite sources, allow human review, and make no automated recommendations.
 - Prototype data is synthetic. Never expose personal data.
 
-## 8. Product sprint framing
-
-| Milestone          | Focus                                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| 01 Discover        | A testable problem hypothesis: people struggle to find organised discussions tied to company data and news                     |
-| 02 Research        | Customer groups, existing communities and alternatives, switching reasons, evidence gaps. No invented research                 |
-| 03 Build and test  | Workflow: discover a company → open its discussion page → read a post → comment → follow                                       |
-| 04 Monetise        | Free vs paid, pricing, data licensing, moderation and acquisition costs, unit economics (all labelled assumptions)             |
-| 05 Reach customers | India-first experiment with finance students, retail investors and research enthusiasts. No invented results                   |
-| 06 Pitch           | Problem, customer, alternatives, product, prototype, monetisation, acquisition, risks, what's tested and uncertain, next steps |
-
-A clickable prototype isn't proof of demand, and synthetic content isn't real engagement. Be transparent.
-
-## 9. Acceptance test (all steps must work)
+## 8. Acceptance test (all steps must work)
 
 1. Open the homepage and view the feed.
 2. Open the Reliance discussion and read its comments.

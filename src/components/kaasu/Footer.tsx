@@ -42,7 +42,7 @@ export function Footer() {
           links={[
             ["Both Sides of the Market", "/both-sides"],
             ["Pricing", "/pricing"],
-            ["About & pitch", "/about"],
+            ["About", "/about"],
           ]}
         />
         <FooterCol
