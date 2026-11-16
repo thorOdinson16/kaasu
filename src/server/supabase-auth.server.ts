@@ -101,10 +101,23 @@ async function profileFor(id: string, isAnonymous: boolean): Promise<Me> {
 }
 
 export async function currentUser(): Promise<Me | null> {
+  const sb = client();
   // getClaims checks the token's signature locally, so no Auth round trip on most requests.
-  const { data } = await client().auth.getClaims();
+  const { data } = await sb.auth.getClaims();
   const claims = data?.claims;
   if (!claims?.sub) return null;
+
+  const known = await query<Row>(`select ${COLUMNS} from users where id = $1`, [claims.sub]);
+  if (known.rows[0]) return toMe(known.rows[0]);
+
+  // A valid token but no profile: either the account was deleted while this browser stayed signed
+  // in (the token outlives it), or the sign-up trigger could not create the profile. Ask Supabase
+  // which; a deleted user gets their stale session cleared and starts over as a new guest.
+  const { data: live, error } = await sb.auth.getUser();
+  if (error || !live.user) {
+    await sb.auth.signOut();
+    return null;
+  }
   return profileFor(claims.sub, claims["is_anonymous"] === true);
 }
 
