@@ -19,7 +19,7 @@ const badgeVariants = cva(
         info: "border-transparent bg-info/15 text-info font-medium",
         accent: "border-transparent bg-primary/15 text-primary font-medium",
         up: "border-transparent bg-up/15 text-up font-medium",
-        down: "border-transparent bg-down/15 text-down font-medium",
+        down: "border-transparent bg-down/10 text-down font-medium",
       },
     },
     defaultVariants: {

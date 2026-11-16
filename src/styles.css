@@ -91,7 +91,8 @@
   --accent-foreground: oklch(0.975 0.005 258.3);
 
   --up: oklch(0.734 0.163 159.8); /* #16C784 */
-  --down: oklch(0.619 0.212 23.3); /* #EA3943 */
+  /* Brand red is #EA3943, but small text on the dark cards needs 4.5:1, so this is lightened. */
+  --down: oklch(0.687 0.177 20.1); /* #F4646B */
   --warning: oklch(0.8 0.14 80);
 
   --destructive: oklch(0.619 0.212 23.3);

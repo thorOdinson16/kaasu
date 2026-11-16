@@ -70,7 +70,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </Button>
         <p className="text-center text-xs text-muted-foreground">
           {signup ? "Already have a demo name?" : "New here?"}{" "}
-          <Link to={signup ? "/login" : "/signup"} className="text-info hover:underline">
+          <Link
+            to={signup ? "/login" : "/signup"}
+            className="text-info underline underline-offset-2"
+          >
             {signup ? "Log in" : "Sign up"}
           </Link>
         </p>

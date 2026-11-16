@@ -29,7 +29,11 @@ export function MarketTicker() {
     </div>
   );
   return (
-    <div className="flex h-8 items-stretch overflow-hidden border-b bg-surface">
+    <div
+      role="region"
+      aria-label="Market ticker"
+      className="flex h-8 items-stretch overflow-hidden border-b bg-surface"
+    >
       <div className="z-10 flex shrink-0 items-center gap-1.5 border-r bg-surface px-3">
         <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-warning">
           {status === "live"

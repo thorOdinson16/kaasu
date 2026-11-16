@@ -29,12 +29,7 @@ export function KaasuMark({ className }: { className?: string }) {
 
 export function KaasuLogo({ showTagline = true }: { showTagline?: boolean }) {
   return (
-    <Link
-      to="/"
-      search={{ tab: undefined }}
-      className="flex items-center gap-2.5"
-      aria-label="Kaasu home"
-    >
+    <Link to="/" search={{ tab: undefined }} className="flex items-center gap-2.5">
       <KaasuMark />
       <span className="flex flex-col leading-none">
         <span className="font-display text-[19px] font-bold tracking-[0.14em]">KAASU</span>

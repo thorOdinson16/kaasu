@@ -35,11 +35,11 @@ export function NewsCard({ item }: { item: NewsItem }) {
         <span>{item.market}</span>
         <DemoBadge label="Illustrative" className="ml-auto" />
       </div>
-      <h3 className="mt-2 font-display text-[17px] font-semibold leading-snug">
+      <h2 className="mt-2 font-display text-[17px] font-semibold leading-snug">
         <Link to="/news/$id" params={{ id: item.id }} className="hover:text-primary">
           {item.headline}
         </Link>
-      </h3>
+      </h2>
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
       {(item.companies.length > 0 || item.instruments.length > 0) && (
         <div className="mt-2 flex flex-wrap gap-1">

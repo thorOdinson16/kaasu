@@ -15,9 +15,17 @@ export function Page({
   wide?: boolean;
 }) {
   return (
-    <div className={cn("mx-auto px-4 py-6", wide ? "max-w-[1200px]" : "max-w-3xl", className)}>
+    <main
+      id="main"
+      tabIndex={-1}
+      className={cn(
+        "mx-auto px-4 py-6 outline-none",
+        wide ? "max-w-[1200px]" : "max-w-3xl",
+        className,
+      )}
+    >
       {children}
-    </div>
+    </main>
   );
 }
 

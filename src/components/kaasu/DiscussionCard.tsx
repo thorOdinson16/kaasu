@@ -61,17 +61,17 @@ export function DiscussionCard({
             </Badge>
           ) : (
             !post.local && (
-              <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/60 sm:inline">
+              <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/80 sm:inline">
                 Demo post
               </span>
             )
           )}
         </div>
-        <h3 className="mt-1.5 font-display text-[17px] font-semibold leading-snug text-foreground">
+        <h2 className="mt-1.5 font-display text-[17px] font-semibold leading-snug text-foreground">
           <Link to="/discussion/$id" params={{ id: post.id }} className="hover:text-primary">
             {post.title}
           </Link>
-        </h3>
+        </h2>
         {!compact && (
           <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
             {plainPreview(post.body)}

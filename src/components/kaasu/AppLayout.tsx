@@ -20,14 +20,19 @@ export function AppLayout({
   return (
     <div className={cn("mx-auto max-w-[1440px] px-3 sm:px-4", className)}>
       <div className="grid gap-5 py-5 lg:grid-cols-[minmax(200px,20fr)_minmax(0,80fr)] xl:grid-cols-[minmax(0,20fr)_minmax(0,55fr)_minmax(0,25fr)]">
-        <aside className="hidden lg:block">
+        <aside aria-label="Navigation and communities" className="hidden lg:block">
           <div className="sticky top-[6.5rem] max-h-[calc(100vh-7.5rem)] overflow-y-auto pb-6 pr-1 scrollbar-none">
             <LeftSidebar />
           </div>
         </aside>
-        <main className="min-w-0">{children}</main>
+        <main id="main" tabIndex={-1} className="min-w-0 outline-none">
+          {children}
+        </main>
         {right && (
-          <aside className="min-w-0 space-y-4 lg:col-start-2 xl:col-start-auto">
+          <aside
+            aria-label="Related context"
+            className="min-w-0 space-y-4 lg:col-start-2 xl:col-start-auto"
+          >
             <div className="space-y-4">{right}</div>
           </aside>
         )}

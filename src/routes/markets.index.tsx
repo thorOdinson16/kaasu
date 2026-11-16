@@ -81,7 +81,9 @@ function Markets() {
                 <th className="px-4 py-2 font-medium">Instrument</th>
                 <th className="px-4 py-2 text-right font-medium">Price</th>
                 <th className="px-4 py-2 text-right font-medium">Change</th>
-                <th className="hidden px-4 py-2 sm:table-cell" />
+                <th className="hidden px-4 py-2 sm:table-cell">
+                  <span className="sr-only">Trend</span>
+                </th>
               </tr>
             </thead>
             <tbody>
