@@ -28,6 +28,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiClientErrorRouteImport } from './routes/api.client-error'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as CommunitiesIndexRouteImport } from './routes/communities.index'
 import { Route as CommunitySlugRouteImport } from './routes/community.$slug'
 import { Route as DiscussionIdRouteImport } from './routes/discussion.$id'
@@ -134,6 +135,11 @@ const ApiClientErrorRoute = ApiClientErrorRouteImport.update({
   path: '/api/client-error',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CommunitiesIndexRoute = CommunitiesIndexRouteImport.update({
   id: '/communities/',
   path: '/communities/',
@@ -205,6 +211,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/api/client-error': typeof ApiClientErrorRoute
+  '/api/health': typeof ApiHealthRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/discussion/$id': typeof DiscussionIdRoute
   '/markets/$id': typeof MarketsIdRoute
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/api/client-error': typeof ApiClientErrorRoute
+  '/api/health': typeof ApiHealthRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/discussion/$id': typeof DiscussionIdRoute
   '/markets/$id': typeof MarketsIdRoute
@@ -268,6 +276,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/api/client-error': typeof ApiClientErrorRoute
+  '/api/health': typeof ApiHealthRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/discussion/$id': typeof DiscussionIdRoute
   '/markets/$id': typeof MarketsIdRoute
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/api/client-error'
+    | '/api/health'
     | '/community/$slug'
     | '/discussion/$id'
     | '/markets/$id'
@@ -332,6 +342,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/api/client-error'
+    | '/api/health'
     | '/community/$slug'
     | '/discussion/$id'
     | '/markets/$id'
@@ -363,6 +374,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/api/client-error'
+    | '/api/health'
     | '/community/$slug'
     | '/discussion/$id'
     | '/markets/$id'
@@ -395,6 +407,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ApiClientErrorRoute: typeof ApiClientErrorRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   CommunitySlugRoute: typeof CommunitySlugRoute
   DiscussionIdRoute: typeof DiscussionIdRoute
   MarketsIdRoute: typeof MarketsIdRoute
@@ -542,6 +555,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiClientErrorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/communities/': {
       id: '/communities/'
       path: '/communities'
@@ -635,6 +655,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ApiClientErrorRoute: ApiClientErrorRoute,
+  ApiHealthRoute: ApiHealthRoute,
   CommunitySlugRoute: CommunitySlugRoute,
   DiscussionIdRoute: DiscussionIdRoute,
   MarketsIdRoute: MarketsIdRoute,

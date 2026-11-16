@@ -269,6 +269,15 @@ for (const r of ROUTES) {
     expect(newErrors.length === 0, newErrors[0] ?? "");
   });
 }
+await step("health endpoint reports the database", async () => {
+  const res = await page.request.get(BASE + "/api/health");
+  expect(res.status() === 200, `health returned ${res.status()}`);
+  const body = await res.json();
+  expect(
+    body.status === "ok" && body.db === "ok",
+    `unexpected health body ${JSON.stringify(body)}`,
+  );
+});
 await step("robots.txt hides private pages and links the sitemap", async () => {
   const body = await (await page.request.get(BASE + "/robots.txt")).text();
   expect(
