@@ -64,6 +64,19 @@ describe("validators", () => {
     });
     expect(() => V.parseSignUp({ ...ok, password: "short" })).toThrow(ActionError);
     expect(() => V.parseSignUp({ ...ok, email: "not-an-email" })).toThrow(ActionError);
+    // addresses containing "s", dots, plus tags and subdomains are all fine
+    for (const good of [
+      "abhijnads16@gmail.com",
+      "thekingofasgard1268@gmail.com",
+      "first.last+tag@mail.example.co.in",
+      "s@s.ss",
+    ]) {
+      expect(V.parseSignUp({ ...ok, email: good }).email).toBe(good);
+    }
+    // whitespace, a missing domain or a missing dot are not
+    for (const badEmail of ["a b@c.com", "a@b", "a@.com", "@b.com", "a@b..", "a@b.c"]) {
+      expect(() => V.parseSignUp({ ...ok, email: badEmail }), badEmail).toThrow(ActionError);
+    }
     expect(() => V.parseSignUp({ ...ok, username: "guest-abc123" })).toThrow(ActionError);
     expect(() => V.parseSignUp({ ...ok, password: "x".repeat(73) })).toThrow(ActionError);
     expect(V.parseSignInEmail({ email: "A@b.co", password: "x" })).toEqual({

@@ -145,7 +145,7 @@ export const parseSignIn = (d: unknown) => {
 };
 
 // ── real accounts (Supabase Auth) ───────────────────────────────────────────────────────
-const EMAIL_RE = /^[^s@]+@[^s@]+.[^s@]{2,}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const email = (v: unknown) => {
   const e = str(v, "email", 254, 3).trim().toLowerCase();
   return EMAIL_RE.test(e) ? e : bad("email");
