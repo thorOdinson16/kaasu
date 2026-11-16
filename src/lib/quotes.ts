@@ -7,6 +7,7 @@ import type { Company, Instrument } from "@/lib/types";
 
 import { companyKey, instrumentKey } from "./quote-map";
 import { getQuotes } from "./quotes.functions";
+import { useHydrated } from "./use-hydrated";
 
 export type LiveCompany = Company & { live: boolean; spark?: number[] | undefined };
 export type LiveInstrument = Instrument & { live: boolean; spark?: number[] | undefined };
@@ -17,7 +18,8 @@ export type LiveInstrument = Instrument & { live: boolean; spark?: number[] | un
  * so the UI can label it honestly.
  */
 export function useQuotes() {
-  const { data, isLoading } = useQuery({
+  const hydrated = useHydrated();
+  const query = useQuery({
     queryKey: ["quotes"],
     queryFn: () => getQuotes(),
     refetchInterval: 60_000,
@@ -25,6 +27,9 @@ export function useQuotes() {
     retry: 1,
     refetchOnWindowFocus: false,
   });
+  // Until this component has mounted, render exactly what the server rendered (no data yet).
+  const data = hydrated ? query.data : undefined;
+  const isLoading = hydrated ? query.isLoading : true;
 
   return useMemo(() => {
     const company = (c: Company): LiveCompany => {

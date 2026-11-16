@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getNews } from "@/lib/news.functions";
 import { useKaasu, type ComposerPrefill } from "@/lib/store";
 import { timeAgo } from "@/lib/time";
+import { useHydrated } from "@/lib/use-hydrated";
 
 /** Real headlines from Yahoo Finance: attributed, linked out, and ready to discuss. */
 export function LiveHeadlines({
@@ -21,13 +22,16 @@ export function LiveHeadlines({
   empty?: string;
 }) {
   const { openComposer } = useKaasu();
-  const { data, isLoading } = useQuery({
+  const hydrated = useHydrated();
+  const query = useQuery({
     queryKey: ["news", newsKey],
     queryFn: () => getNews({ data: { key: newsKey } }),
     staleTime: 10 * 60_000,
     retry: 1,
     refetchOnWindowFocus: false,
   });
+  const data = hydrated ? query.data : undefined;
+  const isLoading = hydrated ? query.isLoading : true;
 
   return (
     <section className="panel overflow-hidden">

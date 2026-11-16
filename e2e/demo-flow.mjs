@@ -168,14 +168,29 @@ await step("search overlay result navigates", async () => {
 });
 await step("bookmark then see it under Saved", async () => {
   await go("/");
-  await page
+  const save = page
     .locator("article")
     .first()
     .getByRole("button", { name: /Save|Bookmark/i })
-    .first()
-    .click();
+    .first();
+  const write = page.waitForResponse(
+    (r) => r.url().includes("_serverFn") && r.request().method() === "POST",
+  );
+  await save.click();
+  const res = await write;
+  expect(
+    res.ok(),
+    "bookmark write failed: " + res.status() + " " + (await res.text()).slice(0, 200),
+  );
+  await page.getByRole("button", { name: "Saved", exact: true }).first().waitFor();
+  // Let the write reach the server before navigating away (a reload cancels in-flight requests).
+  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
   await go("/saved");
-  expect((await page.locator("article").count()) >= 1, "nothing in Saved");
+  expect(
+    (await page.locator("article").count()) >= 1,
+    "nothing in Saved: " +
+      (await page.locator("main").innerText()).replace(/s+/g, " ").slice(0, 400),
+  );
 });
 await step("feed tab filters (Latest, Research)", async () => {
   await go("/?tab=research");
