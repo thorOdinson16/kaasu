@@ -35,7 +35,9 @@ npm run db:reset             # applies db/migrations and loads the demo content
 npm run dev
 ```
 
-Database scripts: `npm run db:migrate` (apply new migrations), `npm run db:seed` (reload demo content), `npm run db:reset` (drop, migrate and seed; local only), `npm run db:promote -- <username>` (make a user a moderator; add `--revoke` to undo).
+No Postgres installed? `docker compose up -d` starts one on port 5433 (see `docker-compose.yml`).
+
+Database scripts: `npm run db:migrate` (apply new migrations), `npm run db:seed` (reload demo content), `npm run db:reset` (drop, migrate and seed; local only), `npm run db:reset:empty` (the same without the fictional demo content, for a clean community), `npm run db:promote -- <username>` (make a user a moderator; add `--revoke` to undo).
 
 Other scripts: `npm run build`, `npm test`, `npm run test:e2e` (two browser suites: the demo flow and a multi-user social flow; start the dev server first, and set `E2E_LIVE=0` to skip checks that need Yahoo Finance), `npm run lint`, `npm run format`.
 

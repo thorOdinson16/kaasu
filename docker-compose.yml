@@ -1,0 +1,21 @@
+# Local PostgreSQL for development: `docker compose up -d`, then use this in .env.local:
+#   DATABASE_URL=postgres://postgres:postgres@localhost:5433/kaasu
+# It listens on 5433 so it won't clash with a Postgres already running on 5432.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kaasu
+    ports:
+      - "5433:5432"
+    volumes:
+      - kaasu-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kaasu"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  kaasu-db:

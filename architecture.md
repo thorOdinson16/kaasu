@@ -150,6 +150,7 @@ Never sacrifice the discussion experience for financial dashboards.
 - **Windowing and paging:** the snapshot carries the newest 100 posts plus the 100 hottest (SQL-ranked) plus the user's own and saved posts; comment threads load when opened; older posts load 50 at a time per community, company, instrument or author.
 - **Safety:** per-user rate limits, suspended accounts can read but not write, removal soft-deletes content (threads keep a placeholder), moderator actions are written to an audit log, and unexpected errors are hidden from clients.
 - **State:** the root route loads one `Bootstrap` snapshot (user, posts, comments, votes, bookmarks, follows, drafts). The store applies changes optimistically, sends each to a server function, and reloads the snapshot if a write fails.
+- **Supabase path:** `db/supabase` holds the auth/profile migration and row-level-security policies, verified by `src/server/rls.test.ts` against a throwaway database with a stand-in `auth` schema. `db/supabase/README.md` is the migration checklist.
 - **Auth (demo only):** every visitor gets an anonymous guest user and a hashed-token session cookie; picking a name upgrades the guest. There are no passwords, so this is for local development and is replaced by Supabase Auth.
 
 ## 7. Trust, safety and data

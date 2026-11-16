@@ -8,7 +8,8 @@
 - [x] Live data (prototype): delayed Yahoo Finance quotes, charts, fundamentals and headlines
 - [ ] Licensed market-data provider (Yahoo's endpoints are unofficial)
 - [x] Local PostgreSQL backend: sessions, posts, comments, votes, bookmarks, follows, drafts, reports
-- [ ] Migrate to Supabase: Auth, row-level security, hosted Postgres
+- [x] Supabase-ready: auth/profile migration and tested row-level-security policies (`db/supabase`)
+- [ ] Migrate to Supabase: create the project, switch auth, deploy (checklist in `db/supabase/README.md`)
 - [x] Notifications, periodic refresh, paging and SQL full-text search
 - [x] Moderation: reports, queue, remove/lock/suspend, audit log, rate limits
 - [x] Own-content edit/delete, block and mute, profile editing, avatars, data export and account deletion

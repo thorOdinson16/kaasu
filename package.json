@@ -18,7 +18,8 @@
     "db:reset": "node --env-file-if-exists=.env.local scripts/migrate.mjs --reset && node --env-file-if-exists=.env.local --import tsx scripts/seed.ts",
     "typecheck": "tsc --noEmit",
     "db:promote": "node --env-file-if-exists=.env.local scripts/promote.mjs",
-    "test:a11y": "node e2e/a11y.mjs"
+    "test:a11y": "node e2e/a11y.mjs",
+    "db:reset:empty": "node --env-file-if-exists=.env.local scripts/migrate.mjs --reset"
   },
   "overrides": {
     "rolldown": "1.2.1"
