@@ -1,11 +1,20 @@
 import { createHash, randomBytes } from "node:crypto";
 
-import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server";
+import {
+  deleteCookie,
+  getCookie,
+  getRequestHeader,
+  getRequestIP,
+  getRequestUrl,
+  setCookie,
+} from "@tanstack/react-start/server";
 
 import { DEFAULT_JOINED } from "@/data/communities";
 import type { Me } from "@/lib/api-types";
 
 import { query } from "./db.server";
+import { rateLimit } from "./ratelimit.server";
+import { isHttps } from "./security";
 
 /*
  * Local demo sessions. Every visitor gets an anonymous guest user (like Supabase anonymous
@@ -54,7 +63,8 @@ export async function startSession(userId: string) {
      values ($1, $2, now() + interval '365 days')`,
     [hash(token), userId],
   );
-  setCookie(COOKIE, token, { httpOnly: true, sameSite: "lax", path: "/", maxAge: MAX_AGE });
+  const secure = isHttps(getRequestUrl().toString(), getRequestHeader("x-forwarded-proto"));
+  setCookie(COOKIE, token, { httpOnly: true, sameSite: "lax", path: "/", maxAge: MAX_AGE, secure });
 }
 
 export async function endSession() {
@@ -63,7 +73,14 @@ export async function endSession() {
   deleteCookie(COOKIE, { path: "/" });
 }
 
+/** One address can't mint unlimited anonymous accounts. */
+function limitGuestCreation() {
+  const ip = getRequestIP({ xForwardedFor: true }) ?? "unknown";
+  rateLimit(`ip:${ip}`, "guest");
+}
+
 async function createGuest(): Promise<Me> {
+  limitGuestCreation();
   for (let attempt = 0; attempt < 5; attempt++) {
     const username = `guest-${randomBytes(3).toString("hex")}`;
     const { rows } = await query<Row>(

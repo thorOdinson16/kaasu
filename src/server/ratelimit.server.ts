@@ -16,6 +16,7 @@ export const RULES = {
   edit: { max: 60, windowMs: HOUR, label: "editing" },
   misc: { max: 600, windowMs: HOUR, label: "that action" },
   signin: { max: 20, windowMs: HOUR, label: "signing in" },
+  guest: { max: 100, windowMs: HOUR, label: "starting sessions" },
 } as const;
 export type Rule = keyof typeof RULES;
 
