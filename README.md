@@ -25,7 +25,7 @@ TanStack Start, React, TypeScript, Vite, Tailwind CSS, shadcn/ui (Radix), Rechar
 
 ## Getting started
 
-Requires Node 20+ and a local PostgreSQL server.
+Requires Node 20+ and a local PostgreSQL server. Set `MARKET_DATA_PROVIDER` in `.env.local` to `yahoo` (default) or `none`.
 
 ```sh
 npm i

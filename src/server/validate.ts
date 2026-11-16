@@ -1,5 +1,7 @@
 import { communityBySlug } from "@/data/communities";
 import { companyBySymbol } from "@/data/companies";
+import { instrumentById } from "@/data/instruments";
+import { TIMEFRAMES, type Timeframe } from "@/lib/series";
 import { FLAIRS, type Flair, type ResearchBody } from "@/lib/types";
 
 import { ActionError } from "./errors";
@@ -242,3 +244,30 @@ export const parseMorePosts = (d: unknown) => {
 export const parseSearchQuery = (d: unknown) => ({
   q: str(field(d, "q"), "query", 80, 1).trim(),
 });
+
+// ── market data ──────────────────────────────────────────────────────────────────────────
+/** `c:<SYMBOL>` for a known company, `i:<id>` for a known instrument. */
+export const marketKeyOf = (v: unknown): string => {
+  const k = str(v, "key", 40, 3);
+  if (k.startsWith("c:") && companyBySymbol(k.slice(2)))
+    return `c:${companyBySymbol(k.slice(2))!.symbol}`;
+  if (k.startsWith("i:") && instrumentById(k.slice(2)))
+    return `i:${instrumentById(k.slice(2))!.id}`;
+  return bad("key");
+};
+
+export const parseHistory = (d: unknown) => {
+  const tf: Timeframe = TIMEFRAMES.find((t) => t === field(d, "tf")) ?? bad("timeframe");
+  return { key: marketKeyOf(field(d, "key")), tf };
+};
+
+export const parseSymbolParam = (d: unknown) => {
+  const company = companyBySymbol(str(field(d, "symbol"), "symbol", 20, 1));
+  return company ? { symbol: company.symbol } : bad("symbol");
+};
+
+/** A company or instrument key, or "market" for the general feed. */
+export const parseNewsKey = (d: unknown) => {
+  const v = field(d, "key");
+  return { key: v === "market" ? "market" : marketKeyOf(v) };
+};
