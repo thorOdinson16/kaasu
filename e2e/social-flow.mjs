@@ -54,7 +54,12 @@ await t.step("bob signs in and comments on alice's post", async () => {
   await login(bob.page, names.bob);
   await go(bob.page, `/discussion/${post1}`);
   await bob.page.getByLabel("Write a comment").fill("Interesting take, thanks for sharing.");
+  // The comment shows up optimistically; wait for the server to confirm before alice looks.
+  const saved = bob.page.waitForResponse(
+    (r) => r.url().includes("_serverFn") && r.request().method() === "POST",
+  );
   await bob.page.getByRole("button", { name: "Comment", exact: true }).click();
+  await saved;
   await bob.page.getByText("Interesting take, thanks for sharing.").first().waitFor();
 });
 await t.step("alice is notified of the comment", async () => {
@@ -186,8 +191,11 @@ await t.step("the home feed pages: 'Show more' reveals older posts", async () =>
 });
 await t.step("deleting an account removes its posts", async () => {
   await go(alice.page, "/settings");
+  const deleted = alice.page.waitForResponse(
+    (r) => r.url().includes("_serverFn") && r.request().method() === "POST",
+  );
   await alice.page.getByRole("button", { name: "Delete my account" }).click();
-  await alice.page.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
+  await deleted;
   await go(bob.page, "/community/indian-markets");
   expect(
     (await bob.page.getByText(titles.two).count()) === 0,

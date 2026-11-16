@@ -19,11 +19,31 @@ export async function launch() {
   return chromium.launch({ executablePath, headless: true });
 }
 
+/**
+ * Count the app's in-flight server requests on a page. UI actions update the screen before the
+ * server confirms, so a test that navigates straight away can cancel its own write; `settle`
+ * waits for those requests first.
+ */
+const pending = new WeakMap();
+export function trackWrites(page) {
+  const open = new Set();
+  pending.set(page, open);
+  page.on("request", (r) => r.url().includes("_serverFn") && open.add(r));
+  page.on("requestfinished", (r) => open.delete(r));
+  page.on("requestfailed", (r) => open.delete(r));
+}
+export async function settle(page, timeout = 10_000) {
+  const open = pending.get(page);
+  const end = Date.now() + timeout;
+  while (open && open.size > 0 && Date.now() < end) await page.waitForTimeout(50);
+}
+
 /** A fresh visitor: own cookies, so own guest account. */
 export async function visitor(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
+  trackWrites(page);
   page.on("dialog", (d) => void d.accept()); // confirm() prompts
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -31,6 +51,7 @@ export async function visitor(browser) {
 }
 
 export async function go(page, path) {
+  await settle(page);
   const res = await page.goto(BASE + path, { waitUntil: "load" });
   await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
   return res;

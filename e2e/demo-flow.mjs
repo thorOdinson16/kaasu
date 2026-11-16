@@ -19,6 +19,10 @@ if (!executablePath) throw new Error("No Chromium-based browser found. Set BROWS
 const browser = await chromium.launch({ executablePath, headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await ctx.newPage();
+const open = new Set();
+page.on("request", (r) => r.url().includes("_serverFn") && open.add(r));
+page.on("requestfinished", (r) => open.delete(r));
+page.on("requestfailed", (r) => open.delete(r));
 
 const consoleErrors = [];
 page.on("pageerror", (e) => consoleErrors.push(`pageerror: ${e.message}`));
@@ -48,6 +52,8 @@ const expect = (cond, msg) => {
 page.setDefaultTimeout(8000);
 // Fonts and polling requests can keep the network busy, so wait for load then a short settle.
 const go = async (path) => {
+  // Let in-flight writes finish: navigating away cancels them.
+  for (let i = 0; i < 200 && open.size > 0; i++) await page.waitForTimeout(50);
   const res = await page.goto(BASE + path, { waitUntil: "load" });
   await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
   return res;
