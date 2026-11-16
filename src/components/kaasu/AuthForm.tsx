@@ -37,11 +37,12 @@ function AccountForm({ mode }: { mode: "login" | "signup" }) {
           <h1 className="font-display text-xl font-bold">Check your inbox</h1>
           <p className="text-sm text-muted-foreground">
             We sent a confirmation link to <span className="text-foreground">{email}</span>. Open it
-            to finish creating your account, then log in.
+            to finish creating your account. It signs you in. Next time, log in with your email and
+            password.
           </p>
-          <Link to="/login" className="text-sm text-info underline underline-offset-2">
-            Go to log in
-          </Link>
+          <p className="text-xs text-muted-foreground">
+            Nothing arrived? Check your spam folder, or try again in a few minutes.
+          </p>
         </div>
       </Page>
     );

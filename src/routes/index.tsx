@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
 import { AppLayout } from "@/components/kaasu/AppLayout";
 import { DiscussionFeed } from "@/components/kaasu/DiscussionFeed";
@@ -33,6 +35,14 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  // The email confirmation link lands here as /?confirmed=1, already signed in.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("confirmed") !== "1") return;
+    toast.success("Email confirmed. You're signed in.");
+    url.searchParams.delete("confirmed");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, []);
   const { tab: slug } = Route.useSearch();
   const tab = tabFromSlug(slug);
   const { posts, score, commentCount, state } = useKaasu();
