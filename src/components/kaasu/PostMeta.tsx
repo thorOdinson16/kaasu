@@ -81,7 +81,7 @@ export function PostMeta({
       </Link>
       <ContributorBadge username={author} />
       <span aria-hidden>·</span>
-      <time>{timeAgo(createdAt)}</time>
+      <time suppressHydrationWarning>{timeAgo(createdAt)}</time>
       <FlairBadge flair={flair} className="ml-0.5" />
     </div>
   );

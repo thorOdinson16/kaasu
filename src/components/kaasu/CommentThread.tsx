@@ -77,7 +77,7 @@ function CommentItem({
             )}
             <ContributorBadge username={comment.author} />
             <span>·</span>
-            <time>{timeAgo(comment.createdAt)}</time>
+            <time suppressHydrationWarning>{timeAgo(comment.createdAt)}</time>
             {comment.local && <span className="text-primary">· new</span>}
             {comment.editedAt && <span>· edited</span>}
             {collapsed && (
