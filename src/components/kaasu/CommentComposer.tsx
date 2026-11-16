@@ -19,16 +19,17 @@ export function CommentComposer({
   autoFocus?: boolean;
   placeholder?: string;
 }) {
-  const { addComment, me, isSignedIn } = useKaasu();
+  const { addComment, me, isSignedIn, authMode } = useKaasu();
   const [text, setText] = useState("");
   const submit = () => {
     const body = text.trim();
     if (body.length < 2) return;
     addComment(postId, parentId, body);
     setText("");
-    toast.success(parentId ? "Reply added" : "Comment added", {
-      description: "Saved to the local database (prototype).",
-    });
+    toast.success(
+      parentId ? "Reply added" : "Comment added",
+      authMode === "supabase" ? {} : { description: "Saved to the local database (prototype)." },
+    );
     onDone?.();
   };
   return (

@@ -84,9 +84,11 @@ function Home() {
         <span>
           {list.length} discussions · {tab}
         </span>
-        <span className="font-mono uppercase tracking-wider">
-          Demo posts · fictional contributors
-        </span>
+        {list.some((p) => !p.local) && (
+          <span className="font-mono uppercase tracking-wider">
+            Demo posts · fictional contributors
+          </span>
+        )}
       </div>
       <DiscussionFeed
         posts={list}

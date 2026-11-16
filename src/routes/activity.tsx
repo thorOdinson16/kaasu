@@ -18,7 +18,7 @@ export const Route = createFileRoute("/activity")({
 });
 
 function Activity() {
-  const { posts, me, state, openComposer, deleteDraft, resetDemo } = useKaasu();
+  const { posts, me, state, openComposer, deleteDraft, resetDemo, authMode } = useKaasu();
   const myPosts = posts.filter((p) => p.author === me.username);
   const commentsQuery = useQuery({
     queryKey: ["user-comments", me.username],
@@ -32,7 +32,7 @@ function Activity() {
       <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[28px]">My activity</h1>
       <p className="mb-5 mt-1 text-sm text-muted-foreground">
         Everything you've done as <span className="font-medium text-foreground">{me.username}</span>
-        . Stored in the local database.
+        {authMode === "supabase" ? "." : ". Stored in the local database."}
       </p>
 
       <div className="space-y-8">
@@ -105,16 +105,19 @@ function Activity() {
           <DiscussionFeed posts={votedPosts} empty="No votes yet." />
         </section>
 
-        <section className="panel p-4">
-          <h2 className="font-display text-sm font-semibold">Reset demo</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Deletes your user and everything you created or saved, then starts a fresh guest
-            session.
-          </p>
-          <Button variant="soft" size="sm" className="mt-3" onClick={resetDemo}>
-            Reset demo state
-          </Button>
-        </section>
+        {/* Real accounts delete themselves from Settings; this shortcut is for the local demo. */}
+        {authMode !== "supabase" && (
+          <section className="panel p-4">
+            <h2 className="font-display text-sm font-semibold">Reset demo</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Deletes your user and everything you created or saved, then starts a fresh guest
+              session.
+            </p>
+            <Button variant="soft" size="sm" className="mt-3" onClick={resetDemo}>
+              Reset demo state
+            </Button>
+          </section>
+        )}
       </div>
     </AppLayout>
   );

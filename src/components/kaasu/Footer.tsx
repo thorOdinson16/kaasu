@@ -1,8 +1,11 @@
 import { Link } from "@tanstack/react-router";
 
+import { useKaasu } from "@/lib/store";
+
 import { KaasuMark } from "./Logo";
 
 export function Footer() {
+  const { authMode } = useKaasu();
   return (
     <footer className="mt-12 border-t bg-surface">
       <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -16,10 +19,11 @@ export function Footer() {
             Every market. Every perspective. One community.
           </p>
           <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted-foreground">
-            Prototype. Posts, users, news and counts are illustrative demo content, and market
-            prices are delayed Yahoo Finance quotes (unofficial) where shown. Activity is stored in
-            a local database. Nothing on Kaasu is investment advice; community opinions are not
-            verified and popular views are not necessarily correct.
+            {authMode === "supabase"
+              ? "Early access. Market prices are delayed Yahoo Finance quotes (unofficial) where shown, and the news explainers and member counts are illustrative. "
+              : "Prototype. Posts, users, news and counts are illustrative demo content, and market prices are delayed Yahoo Finance quotes (unofficial) where shown. Activity is stored in a local database. "}
+            Nothing on Kaasu is investment advice; community opinions are not verified and popular
+            views are not necessarily correct.
           </p>
         </div>
         <FooterCol

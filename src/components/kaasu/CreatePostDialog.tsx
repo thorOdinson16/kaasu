@@ -96,7 +96,9 @@ const EMPTY: FormState = {
 };
 
 export function CreatePostDialog() {
-  const { composer, closeComposer, addPost, saveDraft, deleteDraft, state, me } = useKaasu();
+  const { composer, closeComposer, addPost, saveDraft, deleteDraft, state, me, authMode } =
+    useKaasu();
+  const live = authMode === "supabase";
   const navigate = useNavigate();
   const [f, setF] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<string[]>([]);
@@ -188,8 +190,8 @@ export function CreatePostDialog() {
     });
     if (f.draftId) deleteDraft(f.draftId);
     closeComposer();
-    toast.success("Published to your demo feed", {
-      description: "Saved to the local database — not a public network.",
+    toast.success(live ? "Post published" : "Published to your demo feed", {
+      ...(live ? {} : { description: "Saved to the local database — not a public network." }),
       action: {
         label: "Open post",
         onClick: () => navigate({ to: "/discussion/$id", params: { id: post.id } }),
@@ -218,7 +220,7 @@ export function CreatePostDialog() {
   const onImage = (file?: File) => {
     if (!file) return;
     if (file.size > 1_500_000) {
-      toast.error("Image too large for the prototype (max 1.5 MB)");
+      toast.error("Image too large (max 1.5 MB)");
       return;
     }
     const reader = new FileReader();
@@ -239,7 +241,9 @@ export function CreatePostDialog() {
             <div>
               <DialogTitle className="font-display text-xl">Create a post</DialogTitle>
               <DialogDescription>
-                Prototype: posts are saved to the local database.
+                {live
+                  ? "Share an idea, a question or your analysis with the community."
+                  : "Prototype: posts are saved to the local database."}
               </DialogDescription>
             </div>
             {state.drafts.length > 0 && (
