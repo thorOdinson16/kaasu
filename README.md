@@ -41,6 +41,17 @@ Database scripts: `npm run db:migrate` (apply new migrations), `npm run db:seed`
 
 Other scripts: `npm run build`, `npm test`, `npm run test:a11y` (axe-core accessibility audit of 22 pages), `npm run test:e2e` (two browser suites: the demo flow and a multi-user social flow; start the dev server first, and set `E2E_LIVE=0` to skip checks that need Yahoo Finance), `npm run lint`, `npm run format`.
 
+## Hosting (Supabase + Tailscale Funnel)
+
+Real accounts and data live in Supabase; the server runs on your machine and is published at a public `https://<machine>.<tailnet>.ts.net` address through Tailscale Funnel. Local Postgres stays the default for development, tests and CI.
+
+1. Once: `npm run db:supabase`, and enable Funnel for the tailnet (admin console: HTTPS certificates, then the `funnel` node attribute).
+2. In `.env.local` set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_DB_URL` and `SITE_URL` (the funnel address). Optionally `MARKET_DATA_PROVIDER=none`.
+3. In the Supabase dashboard (Authentication, URL configuration) set the Site URL to `SITE_URL` and add `<SITE_URL>/api/auth/callback` to the redirect URLs.
+4. `npm run host` builds, starts the server (`npm run start:prod`) and runs `tailscale funnel`. `npm run host:stop` takes the site down. The site is only up while this machine is on and online.
+
+Moving to another host later: run `npm run build` and `npm run start:prod` there with the same variables.
+
 ## Project layout
 
 ```
