@@ -211,3 +211,13 @@ export const downloadMyData = createServerFn({ method: "GET" }).handler(() =>
 export const getPostMeta = createServerFn({ method: "GET" })
   .inputValidator(V.parseId)
   .handler(({ data }) => guard(async () => actions.postMeta(data)));
+
+export const getSentiment = createServerFn({ method: "GET" })
+  .inputValidator(V.parseSymbolParam)
+  .handler(({ data }) =>
+    guard(async () => actions.getSentiment((await viewerForPage()).id, data.symbol)),
+  );
+
+export const voteSentiment = createServerFn({ method: "POST" })
+  .inputValidator(V.parseSentimentVote)
+  .handler(({ data }) => guard(async () => actions.setSentiment(await requireUser(), data)));

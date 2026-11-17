@@ -1,7 +1,16 @@
 import { query } from "./db.server";
 
 export type NotifyKind =
-  "reply" | "comment" | "upvote" | "company" | "research" | "follow" | "moderation" | "system";
+  | "reply"
+  | "comment"
+  | "upvote"
+  | "company"
+  | "research"
+  | "follow"
+  | "moderation"
+  | "system"
+  | "mention"
+  | "alert";
 
 export interface Notice {
   userId: string;

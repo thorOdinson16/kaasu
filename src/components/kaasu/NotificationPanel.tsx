@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowBigUp,
+  AtSign,
   Bell,
+  BellRing,
   Building2,
   FileText,
   Info,
@@ -28,6 +30,8 @@ const ICON: Record<DemoNotification["kind"], typeof Bell> = {
   follow: UserPlus,
   moderation: ShieldAlert,
   system: Info,
+  mention: AtSign,
+  alert: BellRing,
 };
 
 function NotificationLink({

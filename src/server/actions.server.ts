@@ -4,6 +4,7 @@ import { companyBySymbol } from "@/data/companies";
 import { gate, type Input } from "./common.server";
 import { query } from "./db.server";
 import { ActionError } from "./errors";
+import { extractMentions, extractTickers } from "./mentions";
 import { notify } from "./notify.server";
 import type * as V from "./validate";
 
@@ -151,8 +152,13 @@ export async function hidePost(me: Me, data: Input<typeof V.parseId>) {
 }
 
 // ── posts and comments ───────────────────────────────────────────────────────────────────
-export async function createPost(me: Me, data: Input<typeof V.parseCreatePost>) {
+export async function createPost(me: Me, input: Input<typeof V.parseCreatePost>) {
   await gate(me, "post");
+  // $TICKER written in the text also tags the company, so the post shows up in its discussion.
+  const companies = [
+    ...new Set([...input.companies, ...extractTickers(`${input.title}\n${input.body}`)]),
+  ].slice(0, 10);
+  const data = { ...input, companies };
   try {
     await query(
       `insert into posts (id, author_id, community, flair, title, body, tags, companies,
@@ -180,6 +186,28 @@ export async function createPost(me: Me, data: Input<typeof V.parseCreatePost>) 
     throw e;
   }
   await notifyFollowers(me, data);
+  await notifyMentions(me, `${data.title}\n${data.body}`, data.id, `post:${data.id}`, data.title);
+}
+
+/** Tell each @mentioned person (once per post or comment). */
+async function notifyMentions(me: Me, text: string, postId: string, key: string, title: string) {
+  const names = extractMentions(text);
+  if (names.length === 0) return;
+  const { rows } = await query<{ id: string }>(
+    "select id from users where lower(username) = any($1) and not is_guest",
+    [names.map((n) => n.toLowerCase())],
+  );
+  for (const r of rows) {
+    await notify({
+      userId: r.id,
+      actorId: me.id,
+      kind: "mention",
+      text: `${me.username} mentioned you in “${clip(title)}”`,
+      toKind: "discussion",
+      toId: postId,
+      dedupeKey: `mention:${key}`,
+    });
+  }
 }
 
 /** Tell followers of the tagged companies (and of the author, for research) about a new post. */
@@ -233,6 +261,8 @@ export async function createComment(me: Me, data: Input<typeof V.parseCreateComm
     throw e;
   }
   await notifyComment(me, data);
+  const t = await query<{ title: string }>("select title from posts where id = $1", [data.postId]);
+  await notifyMentions(me, data.body, data.postId, `comment:${data.id}`, t.rows[0]?.title ?? "");
 }
 
 async function notifyComment(me: Me, c: Input<typeof V.parseCreateComment>) {
@@ -350,4 +380,43 @@ export async function signIn(me: Me, data: Input<typeof V.parseSignIn>): Promise
 /** Deletes a user and everything they created. Seeded contributors can't be deleted. */
 export async function deleteUserData(userId: string) {
   await query("delete from users where id = $1 and is_seed = false", [userId]);
+}
+
+// ── sentiment ────────────────────────────────────────────────────────────────────────────
+export type Sentiment = { bull: number; bear: number; mine: "bull" | "bear" | null };
+
+export async function getSentiment(viewerId: string | null, symbol: string): Promise<Sentiment> {
+  const { rows } = await query<{ side: "bull" | "bear"; n: string; mine: boolean }>(
+    `select side, count(*) as n, coalesce(bool_or(user_id = $2), false) as mine
+       from sentiment_votes where symbol = $1 group by side`,
+    [symbol, viewerId],
+  );
+  const count = (side: string) => Number(rows.find((r) => r.side === side)?.n ?? 0);
+  const mine = rows.find((r) => r.mine)?.side ?? null;
+  return { bull: count("bull"), bear: count("bear"), mine };
+}
+
+/** Vote bull or bear on a company; the same side again clears the vote. */
+export async function setSentiment(
+  me: Me,
+  data: { symbol: string; side: "bull" | "bear" },
+): Promise<Sentiment> {
+  await gate(me, "vote");
+  const cur = await query<{ side: string }>(
+    "select side from sentiment_votes where user_id = $1 and symbol = $2",
+    [me.id, data.symbol],
+  );
+  if (cur.rows[0]?.side === data.side) {
+    await query("delete from sentiment_votes where user_id = $1 and symbol = $2", [
+      me.id,
+      data.symbol,
+    ]);
+  } else {
+    await query(
+      `insert into sentiment_votes (user_id, symbol, side) values ($1, $2, $3)
+       on conflict (user_id, symbol) do update set side = excluded.side, updated_at = now()`,
+      [me.id, data.symbol, data.side],
+    );
+  }
+  return getSentiment(me.id, data.symbol);
 }

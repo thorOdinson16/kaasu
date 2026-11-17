@@ -26,6 +26,7 @@ export const Route = createFileRoute("/settings")({
 
 const NOTIFY: [string, string][] = [
   ["reply", "Replies to my comments"],
+  ["mention", "Mentions of my @username"],
   ["comment", "Comments on my posts"],
   ["upvote", "Upvotes on my posts and comments"],
   ["company", "New discussions about companies I follow"],

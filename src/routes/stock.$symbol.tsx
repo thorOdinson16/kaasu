@@ -7,6 +7,7 @@ import { BothSidesPanel } from "@/components/kaasu/BothSidesPanel";
 import { Change } from "@/components/kaasu/Change";
 import { DemoBadge } from "@/components/kaasu/DemoBadge";
 import { PriceBadge } from "@/components/kaasu/PriceBadge";
+import { SentimentPanel } from "@/components/kaasu/SentimentPanel";
 import { DiscussionFeed } from "@/components/kaasu/DiscussionFeed";
 import { CompanyLogo } from "@/components/kaasu/Identity";
 import { LiveHeadlines } from "@/components/kaasu/LiveHeadlines";
@@ -123,6 +124,7 @@ function Company() {
 
   const rail = (
     <>
+      <SentimentPanel symbol={c.symbol} />
       {bs && <BothSidesPanel data={bs} compact />}
       <NewsWidget filter={(n) => n.companies.includes(c.symbol)} />
     </>

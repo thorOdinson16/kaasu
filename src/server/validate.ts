@@ -294,6 +294,14 @@ export const parseSymbolParam = (d: unknown) => {
   return company ? { symbol: company.symbol } : bad("symbol");
 };
 
+export const parseSentimentVote = (d: unknown) => {
+  const side = field(d, "side");
+  return {
+    ...parseSymbolParam(d),
+    side: side === "bull" ? ("bull" as const) : side === "bear" ? ("bear" as const) : bad("side"),
+  };
+};
+
 /** A company or instrument key, or "market" for the general feed. */
 export const parseNewsKey = (d: unknown) => {
   const v = field(d, "key");

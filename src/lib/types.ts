@@ -199,7 +199,9 @@ export interface DemoNotification {
     | "research"
     | "follow"
     | "moderation"
-    | "system";
+    | "system"
+    | "mention"
+    | "alert";
   text: string;
   createdAt: number;
   to: { kind: "discussion" | "stock" | "community" | "profile"; id: string };
