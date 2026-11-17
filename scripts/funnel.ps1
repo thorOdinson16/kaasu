@@ -12,7 +12,7 @@ $pidFile = ".funnel.pid"
 function Stop-Server {
   if (Test-Path $pidFile) {
     $id = [int](Get-Content $pidFile)
-    Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
+    cmd /c "taskkill /PID $id /T /F >nul 2>&1"
     Remove-Item $pidFile -Force
     Write-Host "Server stopped."
   }
@@ -31,6 +31,8 @@ if (-not (Get-Command tailscale -ErrorAction SilentlyContinue)) { throw "tailsca
 Stop-Server
 if (-not $SkipBuild) { npm run build; if ($LASTEXITCODE) { throw "build failed" } }
 
+Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
+  ForEach-Object { cmd /c "taskkill /PID $($_.OwningProcess) /T /F >nul 2>&1" }
 $env:PORT = "$Port"
 $p = Start-Process -FilePath "npm.cmd" -ArgumentList "run", "start:prod" -PassThru -WindowStyle Hidden `
   -RedirectStandardOutput "server.log" -RedirectStandardError "server.err.log"

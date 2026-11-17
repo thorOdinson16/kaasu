@@ -9,7 +9,10 @@
 - [ ] Licensed market-data provider (Yahoo's endpoints are unofficial)
 - [x] Local PostgreSQL backend: sessions, posts, comments, votes, bookmarks, follows, drafts, reports
 - [x] Supabase-ready: auth/profile migration and tested row-level-security policies (`db/supabase`)
-- [ ] Migrate to Supabase: create the project, switch auth, deploy (checklist in `db/supabase/README.md`)
+- [x] Migrate to Supabase: project, real accounts, hosting through Tailscale Funnel (`npm run host`)
+- [x] @mentions, $TICKER auto-tagging, bull/bear sentiment, price alerts, pinned comments, quote-reply
+- [x] Verified contributors (`npm run db:verify`), reputation levels, dated price predictions
+- [x] Guest-to-account upgrade in place, password reset
 - [x] Notifications, periodic refresh, paging and SQL full-text search
 - [x] Moderation: reports, queue, remove/lock/suspend, audit log, rate limits
 - [x] Own-content edit/delete, block and mute, profile editing, avatars, data export and account deletion
