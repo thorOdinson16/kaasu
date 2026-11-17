@@ -14,12 +14,14 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as BothSidesRouteImport } from './routes/both-sides'
 import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ModerationRouteImport } from './routes/moderation'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResearchRouteImport } from './routes/research'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
@@ -40,6 +42,7 @@ import { Route as NewsIdRouteImport } from './routes/news.$id'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as StockSymbolRouteImport } from './routes/stock.$symbol'
 import { Route as ApiAuthCallbackRouteImport } from './routes/api.auth.callback'
+import { Route as ApiAuthRecoveryRouteImport } from './routes/api.auth.recovery'
 import { Route as ApiAvatarUsernameRouteImport } from './routes/api.avatar.$username'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +68,11 @@ const BothSidesRoute = BothSidesRouteImport.update({
 const DiscoverRoute = DiscoverRouteImport.update({
   id: '/discover',
   path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuidelinesRoute = GuidelinesRouteImport.update({
@@ -95,6 +103,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ResearchRoute = ResearchRouteImport.update({
   id: '/research',
   path: '/research',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -197,6 +210,11 @@ const ApiAuthCallbackRoute = ApiAuthCallbackRouteImport.update({
   path: '/api/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthRecoveryRoute = ApiAuthRecoveryRouteImport.update({
+  id: '/api/auth/recovery',
+  path: '/api/auth/recovery',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAvatarUsernameRoute = ApiAvatarUsernameRouteImport.update({
   id: '/api/avatar/$username',
   path: '/api/avatar/$username',
@@ -209,12 +227,14 @@ export interface FileRoutesByFullPath {
   '/activity': typeof ActivityRoute
   '/both-sides': typeof BothSidesRoute
   '/discover': typeof DiscoverRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/guidelines': typeof GuidelinesRoute
   '/login': typeof LoginRoute
   '/moderation': typeof ModerationRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
@@ -235,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/markets/': typeof MarketsIndexRoute
   '/news/': typeof NewsIndexRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/auth/recovery': typeof ApiAuthRecoveryRoute
   '/api/avatar/$username': typeof ApiAvatarUsernameRoute
 }
 export interface FileRoutesByTo {
@@ -243,12 +264,14 @@ export interface FileRoutesByTo {
   '/activity': typeof ActivityRoute
   '/both-sides': typeof BothSidesRoute
   '/discover': typeof DiscoverRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/guidelines': typeof GuidelinesRoute
   '/login': typeof LoginRoute
   '/moderation': typeof ModerationRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
@@ -269,6 +292,7 @@ export interface FileRoutesByTo {
   '/markets': typeof MarketsIndexRoute
   '/news': typeof NewsIndexRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/auth/recovery': typeof ApiAuthRecoveryRoute
   '/api/avatar/$username': typeof ApiAvatarUsernameRoute
 }
 export interface FileRoutesById {
@@ -278,12 +302,14 @@ export interface FileRoutesById {
   '/activity': typeof ActivityRoute
   '/both-sides': typeof BothSidesRoute
   '/discover': typeof DiscoverRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/guidelines': typeof GuidelinesRoute
   '/login': typeof LoginRoute
   '/moderation': typeof ModerationRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
@@ -304,6 +330,7 @@ export interface FileRoutesById {
   '/markets/': typeof MarketsIndexRoute
   '/news/': typeof NewsIndexRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/auth/recovery': typeof ApiAuthRecoveryRoute
   '/api/avatar/$username': typeof ApiAvatarUsernameRoute
 }
 export interface FileRouteTypes {
@@ -314,12 +341,14 @@ export interface FileRouteTypes {
     | '/activity'
     | '/both-sides'
     | '/discover'
+    | '/forgot-password'
     | '/guidelines'
     | '/login'
     | '/moderation'
     | '/pricing'
     | '/privacy'
     | '/research'
+    | '/reset-password'
     | '/robots.txt'
     | '/saved'
     | '/search'
@@ -340,6 +369,7 @@ export interface FileRouteTypes {
     | '/markets/'
     | '/news/'
     | '/api/auth/callback'
+    | '/api/auth/recovery'
     | '/api/avatar/$username'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -348,12 +378,14 @@ export interface FileRouteTypes {
     | '/activity'
     | '/both-sides'
     | '/discover'
+    | '/forgot-password'
     | '/guidelines'
     | '/login'
     | '/moderation'
     | '/pricing'
     | '/privacy'
     | '/research'
+    | '/reset-password'
     | '/robots.txt'
     | '/saved'
     | '/search'
@@ -374,6 +406,7 @@ export interface FileRouteTypes {
     | '/markets'
     | '/news'
     | '/api/auth/callback'
+    | '/api/auth/recovery'
     | '/api/avatar/$username'
   id:
     | '__root__'
@@ -382,12 +415,14 @@ export interface FileRouteTypes {
     | '/activity'
     | '/both-sides'
     | '/discover'
+    | '/forgot-password'
     | '/guidelines'
     | '/login'
     | '/moderation'
     | '/pricing'
     | '/privacy'
     | '/research'
+    | '/reset-password'
     | '/robots.txt'
     | '/saved'
     | '/search'
@@ -408,6 +443,7 @@ export interface FileRouteTypes {
     | '/markets/'
     | '/news/'
     | '/api/auth/callback'
+    | '/api/auth/recovery'
     | '/api/avatar/$username'
   fileRoutesById: FileRoutesById
 }
@@ -417,12 +453,14 @@ export interface RootRouteChildren {
   ActivityRoute: typeof ActivityRoute
   BothSidesRoute: typeof BothSidesRoute
   DiscoverRoute: typeof DiscoverRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   GuidelinesRoute: typeof GuidelinesRoute
   LoginRoute: typeof LoginRoute
   ModerationRoute: typeof ModerationRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ResearchRoute: typeof ResearchRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
@@ -443,6 +481,7 @@ export interface RootRouteChildren {
   MarketsIndexRoute: typeof MarketsIndexRoute
   NewsIndexRoute: typeof NewsIndexRoute
   ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
+  ApiAuthRecoveryRoute: typeof ApiAuthRecoveryRoute
   ApiAvatarUsernameRoute: typeof ApiAvatarUsernameRoute
 }
 
@@ -481,6 +520,13 @@ declare module '@tanstack/react-router' {
       path: '/discover'
       fullPath: '/discover'
       preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guidelines': {
@@ -523,6 +569,13 @@ declare module '@tanstack/react-router' {
       path: '/research'
       fullPath: '/research'
       preLoaderRoute: typeof ResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -665,6 +718,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/recovery': {
+      id: '/api/auth/recovery'
+      path: '/api/auth/recovery'
+      fullPath: '/api/auth/recovery'
+      preLoaderRoute: typeof ApiAuthRecoveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/avatar/$username': {
       id: '/api/avatar/$username'
       path: '/api/avatar/$username'
@@ -681,12 +741,14 @@ const rootRouteChildren: RootRouteChildren = {
   ActivityRoute: ActivityRoute,
   BothSidesRoute: BothSidesRoute,
   DiscoverRoute: DiscoverRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   GuidelinesRoute: GuidelinesRoute,
   LoginRoute: LoginRoute,
   ModerationRoute: ModerationRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ResearchRoute: ResearchRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
@@ -707,6 +769,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketsIndexRoute: MarketsIndexRoute,
   NewsIndexRoute: NewsIndexRoute,
   ApiAuthCallbackRoute: ApiAuthCallbackRoute,
+  ApiAuthRecoveryRoute: ApiAuthRecoveryRoute,
   ApiAvatarUsernameRoute: ApiAvatarUsernameRoute,
 }
 export const routeTree = rootRouteImport

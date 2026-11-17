@@ -7,6 +7,7 @@ import * as moderation from "@/server/moderation.server";
 import * as social from "@/server/social.server";
 import {
   authMode,
+  currentUser,
   endSession,
   requireUser,
   startSession,
@@ -106,7 +107,8 @@ export const signUpEmail = createServerFn({ method: "POST" })
   .handler(({ data }) =>
     guard(async () => {
       needSupabase();
-      return supabaseAuth.signUp(data);
+      const me = await currentUser();
+      return me?.isGuest ? supabaseAuth.upgradeGuest(data) : supabaseAuth.signUp(data);
     }),
   );
 
@@ -241,3 +243,21 @@ export const removeAlert = createServerFn({ method: "POST" })
 export const pinCommentFn = createServerFn({ method: "POST" })
   .inputValidator(V.parsePin)
   .handler(({ data }) => guard(async () => social.pinComment(await requireUser(), data)));
+
+export const requestReset = createServerFn({ method: "POST" })
+  .inputValidator(V.parseEmailOnly)
+  .handler(({ data }) =>
+    guard(async () => {
+      needSupabase();
+      await supabaseAuth.requestPasswordReset(data.email);
+    }),
+  );
+
+export const setNewPassword = createServerFn({ method: "POST" })
+  .inputValidator(V.parseNewPassword)
+  .handler(({ data }) =>
+    guard(async () => {
+      needSupabase();
+      await supabaseAuth.updatePassword(data.password);
+    }),
+  );

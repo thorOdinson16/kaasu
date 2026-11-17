@@ -123,6 +123,13 @@ function AccountForm({ mode }: { mode: "login" | "signup" }) {
             minLength={signup ? 8 : 1}
           />
           {signup && <p className="text-xs text-muted-foreground">At least 8 characters.</p>}
+          {!signup && (
+            <p className="text-xs">
+              <Link to="/forgot-password" className="text-info underline underline-offset-2">
+                Forgot your password?
+              </Link>
+            </p>
+          )}
         </div>
         {error && (
           <p className="text-sm text-down" role="alert">

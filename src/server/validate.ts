@@ -360,3 +360,6 @@ export const parsePin = (d: unknown) => {
       d["commentId"] === null || d["commentId"] === undefined ? null : idOf(d["commentId"]),
   };
 };
+
+export const parseEmailOnly = (d: unknown) => ({ email: email(field(d, "email")) });
+export const parseNewPassword = (d: unknown) => ({ password: password(field(d, "password"), 8) });

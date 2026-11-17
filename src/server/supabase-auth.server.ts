@@ -15,6 +15,7 @@ import { query } from "./db.server";
 import { ActionError } from "./errors";
 import { rateLimit } from "./ratelimit.server";
 import { isHttps } from "./security";
+import { USERNAME_RE } from "./validate";
 import type * as V from "./validate";
 
 /*
@@ -94,6 +95,32 @@ async function profileFor(id: string, isAnonymous: boolean): Promise<Me> {
   return toMe(row);
 }
 
+/**
+ * A guest who confirmed the email link has become a permanent account in Supabase Auth. Mirror that
+ * onto the profile: take the username they asked for (if still free) and stop being a guest.
+ * Their posts, votes and follows already belong to the same id, so nothing moves.
+ */
+async function finalizeUpgrade(row: Row, claims: Record<string, unknown>): Promise<Row> {
+  if (!row.is_guest || claims["is_anonymous"] !== false) return row;
+  const meta = claims["user_metadata"] as { username?: unknown } | undefined;
+  const wanted = typeof meta?.username === "string" ? meta.username : "";
+  const name = USERNAME_RE.test(wanted) && !/^guest-/i.test(wanted) ? wanted : null;
+  const r = await query<Row>(
+    `update users set is_guest = false,
+            username = case when $2::text is not null
+                             and not exists (select 1 from users o
+                                              where lower(o.username) = lower($2) and o.id <> $1)
+                            then $2 else username end,
+            display_name = case when $2::text is not null
+                             and not exists (select 1 from users o
+                                              where lower(o.username) = lower($2) and o.id <> $1)
+                            then $2 else display_name end
+      where id = $1 and is_guest returning ${COLUMNS}`,
+    [row.id, name],
+  );
+  return r.rows[0] ?? row;
+}
+
 export async function currentUser(): Promise<Me | null> {
   const sb = client();
   // getClaims checks the token's signature locally, so no Auth round trip on most requests.
@@ -102,7 +129,7 @@ export async function currentUser(): Promise<Me | null> {
   if (!claims?.sub) return null;
 
   const known = await query<Row>(`select ${COLUMNS} from users where id = $1`, [claims.sub]);
-  if (known.rows[0]) return toMe(known.rows[0]);
+  if (known.rows[0]) return toMe(await finalizeUpgrade(known.rows[0], claims));
 
   // A valid token but no profile: either the account was deleted while this browser stayed signed
   // in (the token outlives it), or the sign-up trigger could not create the profile. Ask Supabase
@@ -188,4 +215,61 @@ export async function signInWithEmail(data: ReturnType<typeof V.parseLogin>) {
 export async function exchangeCode(code: string): Promise<boolean> {
   const { error } = await client().auth.exchangeCodeForSession(code);
   return !error;
+}
+
+/**
+ * Turns the current anonymous visitor into a real account without losing what they did: Supabase
+ * attaches the email and password to the same user id and sends a confirmation link. Until they
+ * confirm, they stay a guest. The wanted username is kept in the user's metadata and applied then.
+ */
+export async function upgradeGuest(data: ReturnType<typeof V.parseSignUp>) {
+  const ip = getRequestIP({ xForwardedFor: true }) ?? "unknown";
+  await rateLimit(`ip:${ip}`, "signin");
+  const taken = await query("select 1 from users where lower(username) = lower($1)", [
+    data.username,
+  ]);
+  if (taken.rows.length > 0) throw new ActionError("That username is taken.", 409);
+
+  const { error } = await client().auth.updateUser(
+    { email: data.email, password: data.password, data: { username: data.username } },
+    { emailRedirectTo: `${getRequestUrl().origin}/api/auth/callback` },
+  );
+  if (error) {
+    if (error.status === 429) {
+      throw new ActionError("Too many sign-up emails right now. Try again in a while.", 429);
+    }
+    if (/password/i.test(error.message)) throw new ActionError(error.message, 400);
+    // An address that already has an account gets the same answer as a new one (no probing).
+    if (error.code !== "email_exists" && error.code !== "identity_already_exists") {
+      throw new ActionError("Couldn't create the account. Check the details and try again.", 400);
+    }
+  }
+  return { needsConfirmation: true as const };
+}
+
+/** Emails a password-reset link. Always answers the same, whether or not the address exists. */
+export async function requestPasswordReset(email: string) {
+  const ip = getRequestIP({ xForwardedFor: true }) ?? "unknown";
+  await rateLimit(`ip:${ip}`, "signin");
+  const { error } = await client().auth.resetPasswordForEmail(email, {
+    redirectTo: `${getRequestUrl().origin}/api/auth/recovery`,
+  });
+  if (error?.status === 429) {
+    throw new ActionError("Too many emails right now. Try again in a while.", 429);
+  }
+}
+
+/** Sets a new password for the person signed in through a reset link. */
+export async function updatePassword(password: string) {
+  const ip = getRequestIP({ xForwardedFor: true }) ?? "unknown";
+  await rateLimit(`ip:${ip}`, "signin");
+  const { data } = await client().auth.getClaims();
+  if (!data?.claims?.sub || data.claims["is_anonymous"] === true) {
+    throw new ActionError("Open the reset link from your email first.", 401);
+  }
+  const { error } = await client().auth.updateUser({ password });
+  if (error) {
+    if (/password/i.test(error.message)) throw new ActionError(error.message, 400);
+    throw new ActionError("Couldn't change the password. Request a new link.", 400);
+  }
 }
