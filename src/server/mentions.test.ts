@@ -109,3 +109,27 @@ describe.skipIf(!hasDb)("price alerts", () => {
     }
   });
 });
+
+describe.skipIf(!hasDb)("pinned comment", () => {
+  it("lets the author or a moderator pin, and nobody else", async () => {
+    const S = await import("./social.server");
+    const author = await makeUser();
+    const other = await makeUser();
+    const mod = await makeUser({ moderator: true });
+    const p = postInput("A post body with enough words in it.");
+    await A.createPost(author, p);
+    const c = V.parseCreateComment({ id: uniq("c"), postId: p.id, parentId: null, body: "pin me" });
+    await A.createComment(other, c);
+    await expect(S.pinComment(other, { postId: p.id, commentId: c.id })).rejects.toThrow(
+      /author or a moderator/,
+    );
+    await S.pinComment(author, { postId: p.id, commentId: c.id });
+    expect((await A.bootstrap(author)).posts.find((x) => x.id === p.id)?.pinnedCommentId).toBe(
+      c.id,
+    );
+    await S.pinComment(mod, { postId: p.id, commentId: null });
+    expect(
+      (await A.bootstrap(author)).posts.find((x) => x.id === p.id)?.pinnedCommentId,
+    ).toBeUndefined();
+  });
+});

@@ -237,3 +237,28 @@ export async function exportMyData(me: Me): Promise<string> {
   await audit(me.id, "account.export", "user", me.username);
   return JSON.stringify(data, null, 2);
 }
+
+// ── pinned comment ───────────────────────────────────────────────────────────────────────
+/** The post's author or a moderator pins one comment (or clears the pin with commentId null). */
+export async function pinComment(me: Me, data: { postId: string; commentId: string | null }) {
+  await gate(me, "edit");
+  const post = await query<{ author_id: string }>(
+    "select author_id from posts where id = $1 and removed_at is null",
+    [data.postId],
+  );
+  const author = post.rows[0]?.author_id;
+  if (!author) throw new ActionError("That post no longer exists.", 404);
+  if (author !== me.id && !me.isModerator)
+    throw new ActionError("Only the post's author or a moderator can pin a comment.", 403);
+  if (data.commentId) {
+    const c = await query(
+      "select 1 from comments where id = $1 and post_id = $2 and removed_at is null",
+      [data.commentId, data.postId],
+    );
+    if (c.rowCount === 0) throw new ActionError("That comment isn't in this discussion.", 404);
+  }
+  await query("update posts set pinned_comment_id = $2 where id = $1", [
+    data.postId,
+    data.commentId,
+  ]);
+}

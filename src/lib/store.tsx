@@ -16,6 +16,7 @@ import {
   createComment,
   createPost,
   deleteOwnContent,
+  pinCommentFn,
   editComment,
   editPost,
   fileReport,
@@ -319,6 +320,17 @@ function useKaasuValue(initial: Bootstrap) {
                 ),
               },
         );
+      },
+      pinComment: async (postId: string, commentId: string | null) => {
+        await pinCommentFn({ data: { postId, commentId } });
+        setState((s) => ({
+          ...s,
+          posts: s.posts.map((p) => {
+            if (p.id !== postId) return p;
+            const { pinnedCommentId: _old, ...rest } = p;
+            return commentId ? { ...rest, pinnedCommentId: commentId } : rest;
+          }),
+        }));
       },
       moderate: async (
         kind: "post" | "comment",

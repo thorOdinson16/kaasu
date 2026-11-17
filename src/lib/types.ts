@@ -134,6 +134,8 @@ export interface Post {
   /** true when created by a real (non-seeded) user rather than the fictional demo content */
   /** moderators closed the thread to new comments */
   locked?: boolean | undefined;
+  /** the comment the author or a moderator pinned to the top of the thread */
+  pinnedCommentId?: string | undefined;
   /** epoch ms of the author's last edit */
   editedAt?: number | undefined;
   local?: boolean | undefined;

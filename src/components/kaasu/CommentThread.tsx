@@ -1,5 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { Flag, Lock, MessageSquareReply, Minus, Pencil, Plus, ShieldX, Trash2 } from "lucide-react";
+import {
+  Flag,
+  Lock,
+  MessageSquareReply,
+  Minus,
+  Pencil,
+  Pin,
+  PinOff,
+  Plus,
+  Quote,
+  ShieldX,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -19,6 +31,17 @@ import { VoteControl } from "./VoteControl";
 
 export type CommentSort = "Best" | "Newest" | "Oldest";
 
+/** "> first lines of the comment" plus an attribution, ready to start a reply. */
+function quoteOf(c: Comment): string {
+  const lines = c.body
+    .replace(/^\s*>.*$/gm, "")
+    .trim()
+    .slice(0, 280)
+    .split("\n")
+    .map((l) => `> ${l}`);
+  return `> **@${c.author}** wrote:\n${lines.join("\n")}\n\n`;
+}
+
 function CommentItem({
   comment,
   childrenOf,
@@ -34,7 +57,11 @@ function CommentItem({
   opAuthor: string;
   locked: boolean;
 }) {
-  const { state, voteComment, me, deleteOwn, moderate } = useKaasu();
+  const { state, voteComment, me, deleteOwn, moderate, posts, pinComment } = useKaasu();
+  const post = posts.find((p) => p.id === comment.postId);
+  const pinned = post?.pinnedCommentId === comment.id;
+  const canPin = !!post && (post.author === me.username || me.isModerator) && !comment.removed;
+  const [quote, setQuote] = useState<string | undefined>(undefined);
   const [editOpen, setEditOpen] = useState(false);
   const mine = comment.author === me.username && !comment.removed;
   const fail = (what: string) => (e: unknown) =>
@@ -75,6 +102,11 @@ function CommentItem({
                 OP
               </span>
             )}
+            {pinned && (
+              <span className="inline-flex items-center gap-0.5 rounded bg-accent px-1 text-[10px] font-semibold text-foreground">
+                <Pin className="size-2.5" /> Pinned
+              </span>
+            )}
             <ContributorBadge username={comment.author} />
             <span>·</span>
             <time suppressHydrationWarning>{timeAgo(comment.createdAt)}</time>
@@ -109,6 +141,33 @@ function CommentItem({
                   {!locked && (
                     <Button variant="subtle" size="xs" onClick={() => setReplying((r) => !r)}>
                       <MessageSquareReply /> Reply
+                    </Button>
+                  )}
+                  {!locked && (
+                    <Button
+                      variant="subtle"
+                      size="xs"
+                      aria-label="Quote and reply"
+                      onClick={() => {
+                        setQuote(quoteOf(comment));
+                        setReplying(true);
+                      }}
+                    >
+                      <Quote />
+                    </Button>
+                  )}
+                  {canPin && (
+                    <Button
+                      variant="subtle"
+                      size="xs"
+                      aria-label={pinned ? "Unpin comment" : "Pin comment"}
+                      onClick={() =>
+                        pinComment(comment.postId, pinned ? null : comment.id).catch(
+                          fail("Couldn't change the pin"),
+                        )
+                      }
+                    >
+                      {pinned ? <PinOff /> : <Pin />}
                     </Button>
                   )}
                   {kids.length > 0 && (
@@ -179,7 +238,11 @@ function CommentItem({
                     postId={comment.postId}
                     parentId={comment.id}
                     autoFocus
-                    onDone={() => setReplying(false)}
+                    initialText={quote}
+                    onDone={() => {
+                      setReplying(false);
+                      setQuote(undefined);
+                    }}
                     placeholder={`Reply to ${comment.author}…`}
                   />
                 </div>
@@ -216,7 +279,7 @@ export function CommentThread({
   opAuthor: string;
   locked?: boolean;
 }) {
-  const { commentsFor, state, loadComments, me } = useKaasu();
+  const { commentsFor, state, loadComments, me, posts } = useKaasu();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   useEffect(() => {
@@ -245,7 +308,10 @@ export function CommentThread({
     return [...list].sort((a, b) => Number(!!b.local) - Number(!!a.local) || s(b) - s(a));
   };
 
-  const roots = sort(childrenOf(null));
+  const pinnedId = posts.find((p) => p.id === postId)?.pinnedCommentId;
+  const roots = sort(childrenOf(null)).sort(
+    (a, b) => Number(b.id === pinnedId) - Number(a.id === pinnedId),
+  );
 
   return (
     <section id="comments" className="scroll-mt-28">

@@ -32,6 +32,7 @@ interface PostRow {
   saves: number;
   locked: boolean;
   edited_at: Date | null;
+  pinned_comment_id: string | null;
   created_at: Date;
 }
 interface CommentRow {
@@ -66,6 +67,7 @@ export const toPost = (r: PostRow): Post => ({
   ...(r.image ? { image: r.image } : {}),
   ...(r.link ? { link: r.link } : {}),
   ...(r.locked ? { locked: true } : {}),
+  ...(r.pinned_comment_id ? { pinnedCommentId: r.pinned_comment_id } : {}),
   ...(r.edited_at ? { editedAt: r.edited_at.getTime() } : {}),
   ...(r.is_seed ? {} : { local: true }),
 });
@@ -92,7 +94,7 @@ export const toComment = (r: CommentRow): Comment => ({
 const POST_COLUMNS = `
   p.id, u.username as author, u.is_seed, p.community, p.flair, p.title, p.body, p.tags,
   p.companies, p.instruments, p.news_id, p.research, p.image, p.link, p.created_at, p.locked,
-  p.edited_at,
+  p.edited_at, p.pinned_comment_id,
   (p.base_votes + coalesce((select sum(value) from post_votes v
      where v.post_id = p.id and v.user_id <> $1), 0))::int as votes,
   (p.base_saves + (select count(*) from bookmarks b

@@ -329,3 +329,12 @@ export const parseAlertId = (d: unknown) => {
   const id = field(d, "id");
   return { id: typeof id === "number" && Number.isInteger(id) && id > 0 ? id : bad("id") };
 };
+
+export const parsePin = (d: unknown) => {
+  if (!isObj(d)) return bad("input");
+  return {
+    postId: idOf(d["postId"], "post"),
+    commentId:
+      d["commentId"] === null || d["commentId"] === undefined ? null : idOf(d["commentId"]),
+  };
+};

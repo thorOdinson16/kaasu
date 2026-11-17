@@ -235,3 +235,7 @@ export const addAlert = createServerFn({ method: "POST" })
 export const removeAlert = createServerFn({ method: "POST" })
   .inputValidator(V.parseAlertId)
   .handler(({ data }) => guard(async () => alerts.deleteAlert(await requireUser(), data.id)));
+
+export const pinCommentFn = createServerFn({ method: "POST" })
+  .inputValidator(V.parsePin)
+  .handler(({ data }) => guard(async () => social.pinComment(await requireUser(), data)));

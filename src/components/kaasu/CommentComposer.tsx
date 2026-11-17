@@ -11,16 +11,18 @@ export function CommentComposer({
   parentId = null,
   onDone,
   autoFocus,
+  initialText = "",
   placeholder = "Write a comment… Use @ to mention and $ to tag a company.",
 }: {
   postId: string;
   parentId?: string | null;
   onDone?: () => void;
   autoFocus?: boolean;
+  initialText?: string | undefined;
   placeholder?: string;
 }) {
   const { addComment, me, isSignedIn, authMode } = useKaasu();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const submit = () => {
     const body = text.trim();
     if (body.length < 2) return;
