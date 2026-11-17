@@ -136,6 +136,9 @@ export interface Post {
   locked?: boolean | undefined;
   /** the comment the author or a moderator pinned to the top of the thread */
   pinnedCommentId?: string | undefined;
+  prediction?: Prediction | undefined;
+  /** the author is a verified contributor (the note says on what basis) */
+  verified?: string | undefined;
   /** epoch ms of the author's last edit */
   editedAt?: number | undefined;
   local?: boolean | undefined;
@@ -151,6 +154,7 @@ export interface Comment {
   createdAt: number;
   /** removed by a moderator or its author; the body is a placeholder */
   removed?: boolean | undefined;
+  verified?: string | undefined;
   editedAt?: number | undefined;
   local?: boolean | undefined;
 }
@@ -207,4 +211,16 @@ export interface DemoNotification {
   text: string;
   createdAt: number;
   to: { kind: "discussion" | "stock" | "community" | "profile"; id: string };
+}
+
+/** A dated price call attached to a post: "<symbol> will be above/below <target> by <dueDate>". */
+export interface Prediction {
+  symbol: string;
+  direction: "above" | "below";
+  target: number;
+  /** YYYY-MM-DD */
+  dueDate: string;
+  priceAtCall: number | null;
+  outcome: "pending" | "hit" | "miss";
+  resolvedPrice: number | null;
 }

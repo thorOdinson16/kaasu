@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import * as actions from "@/server/actions.server";
 import * as alerts from "@/server/alerts.server";
+import { resolveDuePredictions } from "@/server/predictions.server";
 import * as moderation from "@/server/moderation.server";
 import * as social from "@/server/social.server";
 import {
@@ -26,6 +27,7 @@ export const getBootstrap = createServerFn({ method: "GET" }).handler((): Promis
   guard(async () => {
     const me = await viewerForPage();
     if (!me.isGuest) await alerts.checkAlerts(me);
+    await resolveDuePredictions();
     return { ...(await actions.bootstrap(me)), authMode: authMode() };
   }),
 );

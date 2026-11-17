@@ -74,6 +74,11 @@ interface FormState {
   link: string;
   newsId?: string | undefined;
   draftId?: string | undefined;
+  predOn: boolean;
+  predSymbol: string;
+  predDir: "above" | "below";
+  predTarget: string;
+  predDue: string;
 }
 
 const EMPTY: FormState = {
@@ -93,6 +98,11 @@ const EMPTY: FormState = {
   horizon: "1–2 years",
   metrics: [],
   link: "",
+  predOn: false,
+  predSymbol: "",
+  predDir: "above",
+  predTarget: "",
+  predDue: "",
 };
 
 export function CreatePostDialog() {
@@ -169,6 +179,13 @@ export function CreatePostDialog() {
     if (isAnalysis && f.risks.trim().length < 10)
       e.push("List risks and opposing views — balanced analysis is required.");
     if (!isAnalysis && bodyText.length < 10) e.push("Write a few words for the main text.");
+    if (f.predOn) {
+      const t = Number(f.predTarget);
+      if (!f.companies.includes(f.predSymbol)) e.push("Pick the company your prediction is about.");
+      if (!Number.isFinite(t) || t <= 0) e.push("Enter a price target for your prediction.");
+      if (!f.predDue || f.predDue <= new Date().toISOString().slice(0, 10))
+        e.push("Choose a prediction date in the future.");
+    }
     setErrors(e);
     return e.length === 0;
   };
@@ -187,6 +204,14 @@ export function CreatePostDialog() {
       research,
       image: f.image,
       link: f.link.trim() || undefined,
+      prediction: f.predOn
+        ? {
+            symbol: f.predSymbol,
+            direction: f.predDir,
+            target: Number(f.predTarget),
+            dueDate: f.predDue,
+          }
+        : undefined,
     });
     if (f.draftId) deleteDraft(f.draftId);
     closeComposer();
@@ -458,6 +483,69 @@ export function CreatePostDialog() {
                 onChange={(n) => setF((s) => ({ ...s, ...n }))}
               />
             </div>
+
+            {f.companies.length > 0 && (
+              <div className="space-y-2 rounded-md border p-3">
+                <label className="flex items-center gap-2 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    checked={f.predOn}
+                    onChange={(e) =>
+                      setF((s) => ({
+                        ...s,
+                        predOn: e.target.checked,
+                        predSymbol: s.predSymbol || (s.companies[0] ?? ""),
+                      }))
+                    }
+                  />
+                  Add a dated price prediction
+                </label>
+                {f.predOn && (
+                  <div className="grid gap-2 sm:grid-cols-4">
+                    <select
+                      aria-label="Company"
+                      className="h-9 rounded-md border bg-background px-2 text-sm"
+                      value={f.predSymbol}
+                      onChange={(e) => set("predSymbol", e.target.value)}
+                    >
+                      {f.companies.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Direction"
+                      className="h-9 rounded-md border bg-background px-2 text-sm"
+                      value={f.predDir}
+                      onChange={(e) => set("predDir", e.target.value as "above" | "below")}
+                    >
+                      <option value="above">above</option>
+                      <option value="below">below</option>
+                    </select>
+                    <Input
+                      aria-label="Price target in rupees"
+                      inputMode="decimal"
+                      placeholder="₹ target"
+                      value={f.predTarget}
+                      onChange={(e) => set("predTarget", e.target.value)}
+                    />
+                    <Input
+                      aria-label="Date"
+                      type="date"
+                      value={f.predDue}
+                      onChange={(e) => set("predDue", e.target.value)}
+                    />
+                  </div>
+                )}
+                {f.predOn && (
+                  <p className="text-xs text-muted-foreground">
+                    It's judged at the first price available after the date, and the result is shown
+                    on your profile. An opinion, not advice.
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <Label htmlFor="extra-tags">Extra tags</Label>

@@ -6,6 +6,7 @@ import { query } from "./db.server";
 import { ActionError } from "./errors";
 import { extractMentions, extractTickers } from "./mentions";
 import { notify } from "./notify.server";
+import { savePrediction } from "./predictions.server";
 import type * as V from "./validate";
 
 export { gate };
@@ -185,6 +186,7 @@ export async function createPost(me: Me, input: Input<typeof V.parseCreatePost>)
       throw new ActionError("That post already exists.", 409);
     throw e;
   }
+  if (data.prediction) await savePrediction(data.id, me.id, data.prediction);
   await notifyFollowers(me, data);
   await notifyMentions(me, `${data.title}\n${data.body}`, data.id, `post:${data.id}`, data.title);
 }

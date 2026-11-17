@@ -21,6 +21,7 @@
     "host": "powershell -NoProfile -File scripts/funnel.ps1",
     "host:stop": "powershell -NoProfile -File scripts/funnel.ps1 -Down",
     "db:supabase": "node --env-file-if-exists=.env.local scripts/supabase-apply.mjs",
+    "db:verify": "node --env-file-if-exists=.env.local scripts/verify-user.mjs",
     "db:promote": "node --env-file-if-exists=.env.local scripts/promote.mjs",
     "test:a11y": "node e2e/a11y.mjs",
     "db:reset:empty": "node --env-file-if-exists=.env.local scripts/migrate.mjs --reset"

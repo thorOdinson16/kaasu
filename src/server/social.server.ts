@@ -4,6 +4,7 @@ import { gate, type Input } from "./common.server";
 import { query } from "./db.server";
 import { ActionError } from "./errors";
 import { audit } from "./notify.server";
+import { levelFor } from "./reputation";
 import type * as V from "./validate";
 
 /* Editing your own content, blocking and muting, profiles, settings and your data. */
@@ -86,6 +87,11 @@ interface UserRow {
   following: number;
   posts: number;
   comments: number;
+  verified_note: string | null;
+  reputation: number;
+  pred_hit: number;
+  pred_miss: number;
+  pred_pending: number;
 }
 
 export async function getProfile(
@@ -98,7 +104,15 @@ export async function getProfile(
             (select count(*) from user_follows where followed_id = u.id)::int as followers,
             (select count(*) from user_follows where follower_id = u.id)::int as following,
             (select count(*) from posts where author_id = u.id and removed_at is null)::int as posts,
-            (select count(*) from comments where author_id = u.id and removed_at is null)::int as comments
+            (select count(*) from comments where author_id = u.id and removed_at is null)::int as comments,
+            u.verified_note,
+            (greatest(coalesce((select sum(v.value) from post_votes v join posts p on p.id = v.post_id
+                                 where p.author_id = u.id and v.user_id <> u.id), 0), 0)
+             + greatest(coalesce((select sum(v.value) from comment_votes v join comments c on c.id = v.comment_id
+                                 where c.author_id = u.id and v.user_id <> u.id), 0), 0))::int as reputation,
+            (select count(*) from predictions where user_id = u.id and outcome = 'hit')::int as pred_hit,
+            (select count(*) from predictions where user_id = u.id and outcome = 'miss')::int as pred_miss,
+            (select count(*) from predictions where user_id = u.id and outcome = 'pending')::int as pred_pending
        from users u where lower(u.username) = lower($1)`,
     [data.username],
   );
@@ -122,6 +136,10 @@ export async function getProfile(
     following: u.following,
     posts: u.posts,
     comments: u.comments,
+    verifiedNote: u.verified_note,
+    reputation: u.reputation,
+    level: levelFor(u.reputation),
+    predictions: { hit: u.pred_hit, miss: u.pred_miss, pending: u.pred_pending },
     relationship: rel.rows[0]?.kind ?? "none",
   };
 }

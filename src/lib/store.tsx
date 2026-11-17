@@ -104,6 +104,8 @@ export interface NewPostInput {
   research?: ResearchBody | undefined;
   image?: string | undefined;
   link?: string | undefined;
+  prediction?:
+    { symbol: string; direction: "above" | "below"; target: number; dueDate: string } | undefined;
 }
 
 /** What "show more" should fetch beyond the loaded posts. */
@@ -230,6 +232,7 @@ function useKaasuValue(initial: Bootstrap) {
         run(toggleFollowUserFn({ data: { username } }));
       },
       addPost: (input: NewPostInput): Post => {
+        const { prediction, ...rest } = input;
         const post: Post = {
           id: uid("u"),
           author: me.username,
@@ -237,7 +240,17 @@ function useKaasuValue(initial: Bootstrap) {
           saves: 0,
           createdAt: Date.now(),
           local: true,
-          ...input,
+          ...rest,
+          ...(prediction
+            ? {
+                prediction: {
+                  ...prediction,
+                  priceAtCall: null,
+                  outcome: "pending",
+                  resolvedPrice: null,
+                },
+              }
+            : {}),
         };
         setState((s) => ({ ...s, posts: [post, ...s.posts] }));
         run(createPost({ data: { ...input, id: post.id } }));

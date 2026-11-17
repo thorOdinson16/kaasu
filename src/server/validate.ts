@@ -78,6 +78,27 @@ export const parseResearch = (v: unknown): ResearchBody | null => {
 
 const flairOf = (v: unknown): Flair => FLAIRS.find((f) => f === v) ?? bad("flair");
 
+const parsePrediction = (v: unknown) => {
+  if (v === null || v === undefined) return null;
+  if (!isObj(v)) return bad("prediction");
+  const symbol = companyBySymbol(str(v["symbol"], "symbol", 20, 1))?.symbol ?? bad("symbol");
+  const direction =
+    v["direction"] === "above"
+      ? ("above" as const)
+      : v["direction"] === "below"
+        ? ("below" as const)
+        : bad("direction");
+  const target = v["target"];
+  if (typeof target !== "number" || !Number.isFinite(target) || target <= 0 || target > 10_000_000)
+    return bad("target");
+  const dueDate = str(v["dueDate"], "dueDate", 10, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(dueDate)))
+    return bad("dueDate");
+  const days = (Date.parse(dueDate) - Date.now()) / 86_400_000;
+  if (days < 0 || days > 731) return bad("dueDate");
+  return { symbol, direction, target: Math.round(target * 100) / 100, dueDate };
+};
+
 export const parseCreatePost = (d: unknown) => {
   if (!isObj(d)) return bad("post");
   const community = str(d["community"], "community", 60, 1);
@@ -99,6 +120,7 @@ export const parseCreatePost = (d: unknown) => {
     research: parseResearch(d["research"]),
     image,
     link,
+    prediction: parsePrediction(d["prediction"]),
   };
 };
 

@@ -103,6 +103,7 @@ describe.skipIf(!base)("row-level security policies", () => {
       await c.query(SQL("0001_auth_profiles.sql"));
       await c.query(SQL("0002_rls.sql"));
       await c.query(SQL("0003_no_default_communities.sql"));
+      await c.query(SQL("0004_protect_verified.sql"));
       // Sign-ups go through the trigger that creates profiles.
       for (const [k, id] of Object.entries(ids)) {
         await c.query("insert into auth.users (id, raw_user_meta_data) values ($1, $2)", [
@@ -284,6 +285,7 @@ describe.skipIf(!base)("row-level security policies", () => {
         (await q("update users set bio = 'My new bio' where id = $1", [ids.alice])).rowCount,
       ).toBe(1);
       await denied(q("update users set is_moderator = true where id = $1", [ids.alice]));
+      await denied(q("update users set verified_note = 'self-granted' where id = $1", [ids.alice]));
     });
     // a suspended user can't lift their own suspension
     await as("banned", (q) =>

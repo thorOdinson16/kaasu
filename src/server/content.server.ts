@@ -1,6 +1,6 @@
 import type { Bootstrap, Draft, Me, MorePosts, MyState, SearchResults } from "@/lib/api-types";
 import { SEED_NOW } from "@/lib/time";
-import type { Comment, DemoNotification, Flair, Post, ResearchBody } from "@/lib/types";
+import type { Comment, DemoNotification, Flair, Post, Prediction, ResearchBody } from "@/lib/types";
 
 import { query } from "./db.server";
 import type * as V from "./validate";
@@ -33,6 +33,8 @@ interface PostRow {
   locked: boolean;
   edited_at: Date | null;
   pinned_comment_id: string | null;
+  verified_note: string | null;
+  prediction: Prediction | null;
   created_at: Date;
 }
 interface CommentRow {
@@ -45,6 +47,7 @@ interface CommentRow {
   votes: number;
   removed: boolean;
   hidden_by_me: boolean;
+  verified_note: string | null;
   edited_at: Date | null;
   created_at: Date;
 }
@@ -68,6 +71,8 @@ export const toPost = (r: PostRow): Post => ({
   ...(r.link ? { link: r.link } : {}),
   ...(r.locked ? { locked: true } : {}),
   ...(r.pinned_comment_id ? { pinnedCommentId: r.pinned_comment_id } : {}),
+  ...(r.prediction ? { prediction: r.prediction } : {}),
+  ...(r.verified_note ? { verified: r.verified_note } : {}),
   ...(r.edited_at ? { editedAt: r.edited_at.getTime() } : {}),
   ...(r.is_seed ? {} : { local: true }),
 });
@@ -86,6 +91,7 @@ export const toComment = (r: CommentRow): Comment => ({
   createdAt: r.created_at.getTime(),
   ...(r.removed || r.hidden_by_me ? { removed: true } : {}),
   ...(r.edited_at ? { editedAt: r.edited_at.getTime() } : {}),
+  ...(r.verified_note ? { verified: r.verified_note } : {}),
   ...(r.is_seed ? {} : { local: true }),
 });
 
@@ -94,7 +100,11 @@ export const toComment = (r: CommentRow): Comment => ({
 const POST_COLUMNS = `
   p.id, u.username as author, u.is_seed, p.community, p.flair, p.title, p.body, p.tags,
   p.companies, p.instruments, p.news_id, p.research, p.image, p.link, p.created_at, p.locked,
-  p.edited_at, p.pinned_comment_id,
+  p.edited_at, p.pinned_comment_id, u.verified_note,
+  (select json_build_object('symbol', pr.symbol, 'direction', pr.direction, 'target', pr.target::float8,
+     'dueDate', pr.due_date::text, 'priceAtCall', pr.price_at_call::float8,
+     'outcome', pr.outcome, 'resolvedPrice', pr.resolved_price::float8)
+     from predictions pr where pr.post_id = p.id) as prediction,
   (p.base_votes + coalesce((select sum(value) from post_votes v
      where v.post_id = p.id and v.user_id <> $1), 0))::int as votes,
   (p.base_saves + (select count(*) from bookmarks b
@@ -226,7 +236,7 @@ export async function bootstrap(me: Me): Promise<Bootstrap> {
 
 // ── lazy reads ───────────────────────────────────────────────────────────────────────────
 const COMMENT_SELECT = `
-  select c.id, c.post_id, c.parent_id, u.username as author, u.is_seed, c.body, c.created_at,
+  select c.id, c.post_id, c.parent_id, u.username as author, u.is_seed, u.verified_note, c.body, c.created_at,
          (c.removed_at is not null) as removed, c.edited_at,
          exists (select 1 from user_blocks b
                   where b.user_id = $1 and b.target_id = c.author_id) as hidden_by_me,

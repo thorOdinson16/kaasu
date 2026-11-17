@@ -94,6 +94,11 @@ export interface Profile {
   following: number;
   posts: number;
   comments: number;
+  verifiedNote: string | null;
+  /** upvotes received on posts and comments, and the level it maps to */
+  reputation: number;
+  level: "Newcomer" | "Contributor" | "Trusted" | "Expert";
+  predictions: { hit: number; miss: number; pending: number };
   /** how the current user treats this person */
   relationship: "none" | "block" | "mute";
 }

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { PostActions } from "./PostActions";
 import { PostMeta } from "./PostMeta";
+import { PredictionBadge } from "./PredictionBadge";
 import { plainPreview } from "./RichText";
 import { CompanyChip } from "./StockSummaryCard";
 import { TagLink } from "./TagLink";
@@ -54,6 +55,7 @@ export function DiscussionCard({
             createdAt={post.createdAt}
             flair={post.flair}
             showCommunity={showCommunity}
+            verified={post.verified}
           />
           {fresh ? (
             <Badge variant="accent" className="shrink-0 text-[10px]">
@@ -76,6 +78,11 @@ export function DiscussionCard({
           <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
             {plainPreview(post.body)}
           </p>
+        )}
+        {post.prediction && !compact && (
+          <div className="mt-2">
+            <PredictionBadge p={post.prediction} compact />
+          </div>
         )}
         {post.image && !compact && (
           <img src={post.image} alt="" className="mt-2 max-h-64 rounded-md border object-cover" />

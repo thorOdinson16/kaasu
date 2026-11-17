@@ -27,6 +27,7 @@ import { UserAvatar } from "./Identity";
 import { ContributorBadge } from "./PostMeta";
 import { ReportDialog } from "./ReportDialog";
 import { RichText } from "./RichText";
+import { VerifiedMark } from "./VerifiedMark";
 import { VoteControl } from "./VoteControl";
 
 export type CommentSort = "Best" | "Newest" | "Oldest";
@@ -107,6 +108,7 @@ function CommentItem({
                 <Pin className="size-2.5" /> Pinned
               </span>
             )}
+            <VerifiedMark note={comment.verified} />
             <ContributorBadge username={comment.author} />
             <span>·</span>
             <time suppressHydrationWarning>{timeAgo(comment.createdAt)}</time>

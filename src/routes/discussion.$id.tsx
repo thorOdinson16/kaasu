@@ -7,6 +7,7 @@ import { CommentThread } from "@/components/kaasu/CommentThread";
 import { NotFoundPanel } from "@/components/kaasu/Page";
 import { PostActions } from "@/components/kaasu/PostActions";
 import { PostMeta } from "@/components/kaasu/PostMeta";
+import { PredictionBadge } from "@/components/kaasu/PredictionBadge";
 import { RichText } from "@/components/kaasu/RichText";
 import { InstrumentSummaryCard, StockSummaryCard } from "@/components/kaasu/StockSummaryCard";
 import { TagLink } from "@/components/kaasu/TagLink";
@@ -104,6 +105,7 @@ function Discussion() {
             author={post.author}
             createdAt={post.createdAt}
             flair={post.flair}
+            verified={post.verified}
           />
           {(post.editedAt || post.locked) && (
             <div className="mt-1 flex gap-3 text-[11px] text-muted-foreground">
@@ -114,6 +116,11 @@ function Discussion() {
           <h1 className="mt-2 font-display text-xl font-bold leading-snug sm:text-2xl">
             {post.title}
           </h1>
+          {post.prediction && (
+            <div className="mt-3">
+              <PredictionBadge p={post.prediction} />
+            </div>
+          )}
           <RichText
             text={post.body}
             className="mt-3 whitespace-pre-line text-[15px] leading-relaxed"

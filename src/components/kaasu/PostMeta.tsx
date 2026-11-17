@@ -1,3 +1,4 @@
+import { VerifiedMark } from "./VerifiedMark";
 import { Link } from "@tanstack/react-router";
 
 import { Badge } from "@/components/ui/badge";
@@ -48,12 +49,14 @@ export function PostMeta({
   createdAt,
   flair,
   showCommunity = true,
+  verified,
 }: {
   community: string;
   author: string;
   createdAt: number;
   flair: Flair;
   showCommunity?: boolean;
+  verified?: string | undefined;
 }) {
   const c = communityBySlug(community);
   return (
@@ -79,6 +82,7 @@ export function PostMeta({
         <UserAvatar username={author} className="size-5 text-[8px]" />
         <span className="font-medium">{author}</span>
       </Link>
+      <VerifiedMark note={verified} />
       <ContributorBadge username={author} />
       <span aria-hidden>·</span>
       <time suppressHydrationWarning>{timeAgo(createdAt)}</time>

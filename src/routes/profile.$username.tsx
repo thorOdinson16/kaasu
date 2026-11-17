@@ -16,6 +16,7 @@ import { userByName } from "@/data/users";
 import { getProfile, getUserComments } from "@/lib/api.functions";
 import { isResearch } from "@/lib/feed";
 import { fmtCompact } from "@/lib/format";
+import { VerifiedMark } from "@/components/kaasu/VerifiedMark";
 import { useKaasu } from "@/lib/store";
 import { timeAgo } from "@/lib/time";
 
@@ -148,6 +149,20 @@ function Profile() {
                     {b}
                   </Badge>
                 ))}
+              </div>
+            )}
+            {p && !seeded && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+                <VerifiedMark note={p.verifiedNote ?? undefined} />
+                <Badge variant="accent" title={`${p.reputation} upvotes from other people`}>
+                  {p.level}
+                </Badge>
+                {p.predictions.hit + p.predictions.miss > 0 && (
+                  <span className="text-muted-foreground" title="Calls judged after their date">
+                    Predictions: {p.predictions.hit} hit of {p.predictions.hit + p.predictions.miss}
+                    {p.predictions.pending > 0 && ` · ${p.predictions.pending} pending`}
+                  </span>
+                )}
               </div>
             )}
           </div>
