@@ -75,3 +75,37 @@ describe.skipIf(!hasDb)("mentions and sentiment", () => {
     expect(s.bull).toBe(before - 1);
   });
 });
+
+describe.skipIf(!hasDb)("price alerts", () => {
+  it("fires once when a level is crossed, and limits open alerts", async () => {
+    const { setProvider } = await import("./market");
+    const { createAlert, checkAlerts, listAlerts } = await import("./alerts.server");
+    setProvider({
+      name: "test",
+      quotes: async () => ({
+        "c:TCS": { price: 4000, changePct: 0, spark: [], asOf: 0, currency: "INR" },
+      }),
+      history: async () => [],
+      fundamentals: async () => null,
+      news: async () => [],
+    });
+    try {
+      const u = await makeUser();
+      await createAlert(u, { symbol: "TCS", direction: "above", level: 3900 });
+      await createAlert(u, { symbol: "TCS", direction: "below", level: 3000 });
+      await checkAlerts(u);
+      await checkAlerts(u);
+      const list = await listAlerts(u, "TCS");
+      expect(list.filter((a) => a.triggered)).toHaveLength(1);
+      const note = (await A.bootstrap(u)).notifications.filter((n) => n.kind === "alert");
+      expect(note).toHaveLength(1);
+      for (let i = 0; i < 9; i++)
+        await createAlert(u, { symbol: "TCS", direction: "above", level: 9000 + i });
+      await expect(
+        createAlert(u, { symbol: "TCS", direction: "above", level: 9999 }),
+      ).rejects.toThrow(/up to 10/);
+    } finally {
+      setProvider(undefined);
+    }
+  });
+});

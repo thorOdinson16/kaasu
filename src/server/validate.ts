@@ -307,3 +307,25 @@ export const parseNewsKey = (d: unknown) => {
   const v = field(d, "key");
   return { key: v === "market" ? "market" : marketKeyOf(v) };
 };
+
+// ── price alerts ─────────────────────────────────────────────────────────────────────────
+export const parseAlert = (d: unknown) => {
+  const direction = field(d, "direction");
+  const level = field(d, "level");
+  if (typeof level !== "number" || !Number.isFinite(level) || level <= 0 || level > 10_000_000)
+    return bad("level");
+  return {
+    ...parseSymbolParam(d),
+    direction:
+      direction === "above"
+        ? ("above" as const)
+        : direction === "below"
+          ? ("below" as const)
+          : bad("direction"),
+    level: Math.round(level * 100) / 100,
+  };
+};
+export const parseAlertId = (d: unknown) => {
+  const id = field(d, "id");
+  return { id: typeof id === "number" && Number.isInteger(id) && id > 0 ? id : bad("id") };
+};

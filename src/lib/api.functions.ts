@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import * as actions from "@/server/actions.server";
+import * as alerts from "@/server/alerts.server";
 import * as moderation from "@/server/moderation.server";
 import * as social from "@/server/social.server";
 import {
@@ -22,10 +23,11 @@ import type { Bootstrap } from "./api-types";
  */
 
 export const getBootstrap = createServerFn({ method: "GET" }).handler((): Promise<Bootstrap> =>
-  guard(async () => ({
-    ...(await actions.bootstrap(await viewerForPage())),
-    authMode: authMode(),
-  })),
+  guard(async () => {
+    const me = await viewerForPage();
+    if (!me.isGuest) await alerts.checkAlerts(me);
+    return { ...(await actions.bootstrap(me)), authMode: authMode() };
+  }),
 );
 
 export const castVote = createServerFn({ method: "POST" })
@@ -221,3 +223,15 @@ export const getSentiment = createServerFn({ method: "GET" })
 export const voteSentiment = createServerFn({ method: "POST" })
   .inputValidator(V.parseSentimentVote)
   .handler(({ data }) => guard(async () => actions.setSentiment(await requireUser(), data)));
+
+export const getAlerts = createServerFn({ method: "GET" })
+  .inputValidator(V.parseSymbolParam)
+  .handler(({ data }) => guard(async () => alerts.listAlerts(await requireUser(), data.symbol)));
+
+export const addAlert = createServerFn({ method: "POST" })
+  .inputValidator(V.parseAlert)
+  .handler(({ data }) => guard(async () => alerts.createAlert(await requireUser(), data)));
+
+export const removeAlert = createServerFn({ method: "POST" })
+  .inputValidator(V.parseAlertId)
+  .handler(({ data }) => guard(async () => alerts.deleteAlert(await requireUser(), data.id)));

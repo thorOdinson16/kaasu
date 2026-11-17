@@ -6,6 +6,7 @@ import { AppLayout } from "@/components/kaasu/AppLayout";
 import { BothSidesPanel } from "@/components/kaasu/BothSidesPanel";
 import { Change } from "@/components/kaasu/Change";
 import { DemoBadge } from "@/components/kaasu/DemoBadge";
+import { PriceAlertButton } from "@/components/kaasu/PriceAlertButton";
 import { PriceBadge } from "@/components/kaasu/PriceBadge";
 import { SentimentPanel } from "@/components/kaasu/SentimentPanel";
 import { DiscussionFeed } from "@/components/kaasu/DiscussionFeed";
@@ -142,6 +143,7 @@ function Company() {
             </div>
           </div>
           <div className="flex gap-2">
+            <PriceAlertButton symbol={c.symbol} price={c.price} />
             <Button
               variant={following ? "selected" : "soft"}
               onClick={() => toggleFollowCompany(c.symbol)}
