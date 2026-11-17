@@ -132,7 +132,7 @@ function CommentItem({
                 <RichText text={comment.body} className="mt-1 text-sm text-foreground/90" />
               )}
               {!comment.removed && (
-                <div className="-ml-1 mt-1 flex items-center gap-1">
+                <div className="-ml-1 mt-1 flex flex-wrap items-center gap-1">
                   <VoteControl
                     orientation="horizontal"
                     size="sm"

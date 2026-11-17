@@ -43,7 +43,7 @@ export function PriceAlertButton({ symbol, price }: { symbol: string; price: num
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="soft" aria-label={`Price alerts for ${symbol}`}>
+        <Button variant="soft" title={`Price alerts for ${symbol}`}>
           <BellRing /> Alert{active.length > 0 ? ` (${active.length})` : ""}
         </Button>
       </PopoverTrigger>
