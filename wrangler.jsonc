@@ -1,0 +1,9 @@
+{
+  // Nitro generates main/assets in .output/server/wrangler.json at build time and points
+  // wrangler at it via .wrangler/deploy/config.json. Build with: npm run build:cloudflare; deploy with: npm run deploy:cloudflare
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kaasu",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true }
+}

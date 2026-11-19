@@ -19,7 +19,9 @@ export default defineConfig(({ command, mode }) => {
       }),
       viteReact(),
       tailwindcss(),
-      ...(command === "build" ? [nitro()] : []),
+      ...(command === "build"
+        ? [nitro(mode === "cloudflare" ? { preset: "cloudflare_module" } : {})]
+        : []),
     ],
     resolve: {
       dedupe: ["react", "react-dom", "@tanstack/react-router", "@tanstack/react-start"],

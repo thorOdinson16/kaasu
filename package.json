@@ -24,7 +24,9 @@
     "db:verify": "node --env-file-if-exists=.env.local scripts/verify-user.mjs",
     "db:promote": "node --env-file-if-exists=.env.local scripts/promote.mjs",
     "test:a11y": "node e2e/a11y.mjs",
-    "db:reset:empty": "node --env-file-if-exists=.env.local scripts/migrate.mjs --reset"
+    "db:reset:empty": "node --env-file-if-exists=.env.local scripts/migrate.mjs --reset",
+    "build:cloudflare": "vite build --mode cloudflare",
+    "deploy:cloudflare": "npm run build:cloudflare && node --env-file=.env.local node_modules/wrangler/bin/wrangler.js deploy"
   },
   "overrides": {
     "rolldown": "1.2.1"
@@ -110,6 +112,7 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
     "vite": "^8.3.8",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "wrangler": "^4.165.0"
   }
 }

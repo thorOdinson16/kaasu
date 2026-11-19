@@ -1,26 +1,64 @@
 import pg from "pg";
 
 /*
- * Local Postgres connection (server only). Reads DATABASE_URL, which vite.config.ts loads from
- * .env.local in development. The pool is kept on globalThis so dev-server reloads reuse it.
+ * Postgres connection (server only). Reads DATABASE_URL, which vite.config.ts loads from
+ * .env.local in development. On Node the pool is kept on globalThis so dev-server reloads
+ * reuse it.
  *
- * Migrating to Supabase later: point DATABASE_URL at the Supabase connection string, move
- * db/migrations into Supabase, and replace server/auth.server.ts with Supabase Auth.
+ * On Cloudflare Workers a connection cannot outlive the request that opened it, so there is no
+ * shared pool: every query (or checked-out client) opens its own connection and closes it
+ * afterwards. Point DATABASE_URL at the Supabase *transaction pooler* string in that case, so
+ * the churn is cheap.
  */
 
 const g = globalThis as { __kaasuPool?: pg.Pool };
 
-function create() {
-  const connectionString = process.env["DATABASE_URL"];
-  if (!connectionString) {
+const onWorkers = () =>
+  typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
+function connectionString() {
+  const cs = process.env["DATABASE_URL"];
+  if (!cs) {
     throw new Error(
       "DATABASE_URL is not set. Copy .env.example to .env.local and run `npm run db:reset`.",
     );
   }
-  return new pg.Pool({ connectionString, max: 10 });
+  return cs;
 }
 
-export const pool = (): pg.Pool => (g.__kaasuPool ??= create());
+/** The slice of pg.Pool the app uses. */
+export type Db = {
+  query<T extends pg.QueryResultRow = pg.QueryResultRow>(
+    text: string,
+    params?: unknown[],
+  ): Promise<pg.QueryResult<T>>;
+  connect(): Promise<pg.PoolClient>;
+};
+
+const workerDb: Db = {
+  async query<T extends pg.QueryResultRow>(text: string, params?: unknown[]) {
+    const client = new pg.Client({ connectionString: connectionString() });
+    await client.connect();
+    try {
+      return await client.query<T>(text, params);
+    } finally {
+      await client.end().catch(() => {});
+    }
+  },
+  async connect() {
+    const client = new pg.Client({ connectionString: connectionString() });
+    await client.connect();
+    // Callers use the pool contract: release() hands the connection back. Here that means close.
+    return Object.assign(client, {
+      release: () => void client.end().catch(() => {}),
+    }) as unknown as pg.PoolClient;
+  },
+};
+
+export const pool = (): Db =>
+  onWorkers()
+    ? workerDb
+    : (g.__kaasuPool ??= new pg.Pool({ connectionString: connectionString(), max: 10 }));
 
 export const query = <T extends pg.QueryResultRow = pg.QueryResultRow>(
   text: string,
