@@ -66,4 +66,3 @@ e2e/                  browser end-to-end test
 - [`docs/deploy.md`](./docs/deploy.md): setting up Supabase and hosting.
 - [`db/supabase/README.md`](./db/supabase/README.md): the Supabase schema and how it differs from local mode.
 - [`architecture.md`](./architecture.md): product principles, design system, pages and build spec.
-- [`roadmap.md`](./roadmap.md): current progress.
