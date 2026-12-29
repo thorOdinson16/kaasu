@@ -354,7 +354,7 @@ export async function joinPlanWaitlist(me: Me, data: Input<typeof V.parseWaitlis
   ]);
 }
 
-// ── demo identity (replaced by Supabase Auth later) ──────────────────────────────────────
+// ── demo identity (local mode only; Supabase mode uses real accounts) ──────────────────────
 export type SignInOutcome =
   { kind: "renamed" } | { kind: "same" } | { kind: "switch"; userId: string };
 

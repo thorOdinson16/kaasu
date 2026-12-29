@@ -56,25 +56,3 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
     </div>
   );
 }
-
-export function Chip({
-  active,
-  children,
-  className,
-}: {
-  active?: boolean;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-        active ? "bg-elevated text-foreground" : "text-muted-foreground hover:text-foreground",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}

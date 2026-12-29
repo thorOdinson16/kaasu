@@ -1,4 +1,4 @@
-import type { Comment, DemoNotification, Flair, Post } from "./types";
+import type { DemoNotification, Flair, Post } from "./types";
 
 export interface Draft {
   id: string;

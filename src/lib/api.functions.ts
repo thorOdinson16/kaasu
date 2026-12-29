@@ -85,7 +85,7 @@ export const joinPlanWaitlist = createServerFn({ method: "POST" })
   .inputValidator(V.parseWaitlist)
   .handler(({ data }) => guard(async () => actions.joinPlanWaitlist(await requireUser(), data)));
 
-// ── demo identity (replaced by Supabase Auth later) ──────────────────────────────────────
+// ── demo identity (local mode only; Supabase mode uses real accounts) ──────────────────────
 export const signInAs = createServerFn({ method: "POST" })
   .inputValidator(V.parseSignIn)
   .handler(({ data }) =>

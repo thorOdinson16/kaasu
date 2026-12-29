@@ -196,7 +196,6 @@ export const parseLogin = (d: unknown) => {
 
 // ── moderation ───────────────────────────────────────────────────────────────────────────
 export const MOD_ACTIONS = ["remove", "restore", "lock", "unlock", "dismiss"] as const;
-export type ModAction = (typeof MOD_ACTIONS)[number];
 
 export const parseModerate = (d: unknown) => {
   if (!isObj(d)) return bad("action");

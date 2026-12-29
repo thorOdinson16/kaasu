@@ -23,7 +23,7 @@ export const authMode = (): "local" | "supabase" =>
 /*
  * Local demo sessions. Every visitor gets an anonymous guest user (like Supabase anonymous
  * sign-ins); picking a name upgrades that guest. There are NO passwords: this is for local
- * development only and is replaced by Supabase Auth.
+ * development only. Hosted sites use supabase-auth.server.ts.
  */
 
 const COOKIE = "kaasu_session";

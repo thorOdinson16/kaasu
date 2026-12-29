@@ -17,7 +17,7 @@ Kaasu is a Reddit-style social network for financial markets. People discuss sto
 - **Live feel:** database-backed notifications (replies, comments, upvotes, follows, followed companies), automatic refresh, paging, and full-text search.
 - **Search, saved posts and pricing.**
 
-> **Prototype:** posts, news, users and activity are synthetic demo data. Market prices, charts, company fundamentals and headlines come from Yahoo Finance (unofficial, for prototyping only), falling back to labelled demo prices if the feed is unavailable. Activity is stored in a local PostgreSQL database; nothing is published to a real network. Nothing here is investment advice.
+> **Prototype:** posts, news, users and activity are synthetic demo data. Market prices, charts, company fundamentals and headlines come from Yahoo Finance (unofficial, for prototyping only), falling back to labelled demo prices if the feed is unavailable. Run locally, activity stays in your own PostgreSQL database and nothing is published. Nothing here is investment advice.
 
 ## Tech stack
 
@@ -37,9 +37,9 @@ npm run dev
 
 No Postgres installed? `docker compose up -d` starts one on port 5433 (see `docker-compose.yml`).
 
-Database scripts: `npm run db:migrate` (apply new migrations), `npm run db:seed` (reload demo content), `npm run db:reset` (drop, migrate and seed; local only), `npm run db:reset:empty` (the same without the fictional demo content, for a clean community), `npm run db:promote -- <username>` (make a user a moderator; add `--revoke` to undo).
+Database scripts: `npm run db:migrate` (apply new migrations), `npm run db:seed` (reload demo content), `npm run db:reset` (drop, migrate and seed; local only), `npm run db:reset:empty` (the same without the fictional demo content, for a clean community), `npm run db:promote -- <username>` (make a user a moderator; add `--revoke` to undo), `npm run db:verify -- <username> "<note>"` (mark a verified contributor; `--revoke` to undo).
 
-Other scripts: `npm run build`, `npm test`, `npm run test:a11y` (axe-core accessibility audit of 22 pages), `npm run test:e2e` (two browser suites: the demo flow and a multi-user social flow; start the dev server first, and set `E2E_LIVE=0` to skip checks that need Yahoo Finance), `npm run lint`, `npm run format`.
+Other scripts: `npm run build`, `npm test`, `npm run test:a11y` (axe-core accessibility audit of the main pages), `npm run test:e2e` (two browser suites: the demo flow and a multi-user social flow; start the dev server first, and set `E2E_LIVE=0` to skip checks that need Yahoo Finance), `npm run lint`, `npm run format`.
 
 ## Want to host it?
 
@@ -57,8 +57,11 @@ src/
   server/             server-only code: actions, validators, moderation, social, content reads, notifications, rate limits
   routes/             file-based routes
 db/migrations/        plain SQL schema
-scripts/              migrate and seed scripts
-e2e/                  browser end-to-end test
+db/supabase/          Supabase-only SQL (accounts, row-level security)
+docs/                 deploy guide
+scripts/              database, moderation and hosting scripts
+test/                 test database setup
+e2e/                  browser end-to-end and accessibility tests
 ```
 
 ## Docs

@@ -33,7 +33,7 @@ Condensed from the original build brief. **The conversation is the product. Fina
 ## 3. Layout
 
 - **Navbar (sticky, compact):** logo and tagline; Home, Discover, Markets, Communities, News, Research; prominent search, notifications, log in, sign up.
-- **Ticker:** NIFTY 50, SENSEX, BANK NIFTY, NASDAQ, S&P 500, Gold, Silver, Crude, USD/INR. All values are labelled DEMO DATA.
+- **Ticker:** NIFTY 50, SENSEX, BANK NIFTY, NASDAQ, S&P 500, Gold, Silver, Crude, USD/INR. Values are labelled as delayed quotes, or as demo data when the feed is off.
 - **Desktop:** three columns, left 19–21%, centre feed 52–56%, right 23–27%. On mobile it collapses to a single feed column.
 - **Left sidebar:** main nav (Home, Popular, Latest, Following, Saved, My Activity), joined communities with activity indicators, a Discover Communities button, and market categories.
 - **Centre:**
@@ -45,19 +45,24 @@ Condensed from the original build brief. **The conversation is the product. Fina
 
 ## 4. Pages
 
-| Route                                     | Page                                                                                                                |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `/`                                       | Home feed                                                                                                           |
-| `/discover`                               | Trending discussions, popular communities, most discussed companies, new research, economic topics                  |
-| `/markets`                                | Indices, stocks, commodities, currencies, bonds, crypto. Instrument pages link to discussions, news and communities |
-| `/stock/:symbol`                          | Company page                                                                                                        |
-| `/communities`, `/community/:slug`        | Community list and community page                                                                                   |
-| `/discussion/:id`                         | Discussion detail                                                                                                   |
-| `/news`, `/news/:id`                      | News list and article                                                                                               |
-| `/research`, `/research/:id`              | Research list and article                                                                                           |
-| `/profile/:username`                      | Contributor profile                                                                                                 |
-| `/pricing`, `/about`, `/login`, `/signup` | Static and account pages                                                                                            |
-| (no route listed)                         | Search overlay, notifications, saved, activity, guidelines, Both Sides                                              |
+| Route                                                      | Page                                                                                                                |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `/`                                                        | Home feed                                                                                                           |
+| `/discover`                                                | Trending discussions, popular communities, most discussed companies, new research, economic topics                  |
+| `/markets`                                                 | Indices, stocks, commodities, currencies, bonds, crypto. Instrument pages link to discussions, news and communities |
+| `/stock/:symbol`                                           | Company page                                                                                                        |
+| `/communities`, `/community/:slug`                         | Community list and community page                                                                                   |
+| `/discussion/:id`                                          | Discussion detail                                                                                                   |
+| `/news`, `/news/:id`                                       | News list and article                                                                                               |
+| `/research`                                                | Research posts, filterable by flair                                                                                 |
+| `/profile/:username`                                       | Contributor profile                                                                                                 |
+| `/both-sides`                                              | Both Sides of the Market                                                                                            |
+| `/search`, `/saved`, `/activity`                           | Search results, saved posts, own activity                                                                           |
+| `/welcome`, `/settings`                                    | Community picker, account settings                                                                                  |
+| `/moderation`                                              | Moderator queue and audit log                                                                                       |
+| `/login`, `/signup`, `/forgot-password`, `/reset-password` | Account pages                                                                                                       |
+| `/pricing`, `/about`, `/guidelines`, `/terms`, `/privacy`  | Static pages                                                                                                        |
+| (no route)                                                 | Search overlay, notifications panel                                                                                 |
 
 ### Discussion detail
 
@@ -88,7 +93,7 @@ Condensed from the original build brief. **The conversation is the product. Fina
 - **Detailed analysis:** thesis, evidence, assumptions, risks and opposing views, metrics, sources, time horizon, related market.
 - Attachments: images, charts, links, tables, company tags.
 - Live preview, save draft, publish. Published posts appear in the right feed.
-- Demo state only. Never imply the post is public.
+- In local mode, never imply the post is public.
 
 ### Search and discovery
 
@@ -118,7 +123,7 @@ Condensed from the original build brief. **The conversation is the product. Fina
 ### Notifications and personalisation
 
 - Notifications: replies, comments, upvotes, new discussions on followed companies, trending posts in followed communities, research from followed contributors.
-- Local demo notifications only. Never fabricate notifications from real users.
+- Stored in the database and refreshed every minute. Never fabricate notifications from real users.
 - Personalised feed uses followed companies, communities and contributors, past engagement and selected interests.
 
 ### Pricing (`/pricing`)
