@@ -23,9 +23,9 @@ Kaasu is a Reddit-style social network for financial markets. People discuss sto
 
 TanStack Start, React, TypeScript, Vite, Tailwind CSS, shadcn/ui (Radix), Recharts, PostgreSQL (`pg`), Vitest.
 
-## Getting started
+## Run it locally
 
-Requires Node 20+ and a local PostgreSQL server. Set `SITE_URL` in production so the sitemap and robots.txt use your public address. Set `MARKET_DATA_PROVIDER` in `.env.local` to `yahoo` (default) or `none`.
+Requires Node 20+ and a local PostgreSQL server. You don't need a Supabase or Cloudflare account: sign-in is a demo name picker and all data stays in your local database. Set `MARKET_DATA_PROVIDER` in `.env.local` to `yahoo` (default) or `none`.
 
 ```sh
 npm i
@@ -41,16 +41,11 @@ Database scripts: `npm run db:migrate` (apply new migrations), `npm run db:seed`
 
 Other scripts: `npm run build`, `npm test`, `npm run test:a11y` (axe-core accessibility audit of 22 pages), `npm run test:e2e` (two browser suites: the demo flow and a multi-user social flow; start the dev server first, and set `E2E_LIVE=0` to skip checks that need Yahoo Finance), `npm run lint`, `npm run format`.
 
-## Hosting (Supabase + Tailscale Funnel)
+## Want to host it?
 
-Real accounts and data live in Supabase; the server runs on your machine and is published at a public `https://<machine>.<tailnet>.ts.net` address through Tailscale Funnel. Local Postgres stays the default for development, tests and CI.
+Only needed to put Kaasu online. Follow [`docs/deploy.md`](./docs/deploy.md), which covers setup from scratch, updating, taking the site down and troubleshooting.
 
-1. Once: `npm run db:supabase`, and enable Funnel for the tailnet (admin console: HTTPS certificates, then the `funnel` node attribute).
-2. In `.env.local` set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_DB_URL` and `SITE_URL` (the funnel address). Optionally `MARKET_DATA_PROVIDER=none`.
-3. In the Supabase dashboard (Authentication, URL configuration) set the Site URL to `SITE_URL` and add `<SITE_URL>/api/auth/callback` to the redirect URLs.
-4. `npm run host` builds, starts the server (`npm run start:prod`) and runs `tailscale funnel`. `npm run host:stop` takes the site down. The site is only up while this machine is on and online.
-
-Moving to another host later: run `npm run build` and `npm run start:prod` there with the same variables.
+Hosted, real accounts and data live in Supabase, and the app runs on Cloudflare Workers (`npm run deploy:cloudflare`) or on your own machine through Tailscale Funnel (`npm run host`). Your local setup keeps working unchanged.
 
 ## Project layout
 
@@ -68,5 +63,7 @@ e2e/                  browser end-to-end test
 
 ## Docs
 
+- [`docs/deploy.md`](./docs/deploy.md): setting up Supabase and hosting.
+- [`db/supabase/README.md`](./db/supabase/README.md): the Supabase schema and how it differs from local mode.
 - [`architecture.md`](./architecture.md): product principles, design system, pages and build spec.
 - [`roadmap.md`](./roadmap.md): current progress.
